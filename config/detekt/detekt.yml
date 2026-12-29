@@ -1,0 +1,46 @@
+# Added to detekt's defaults. Several of these need type resolution: `make lint`
+# runs detektJvmMain and detektJvmTest, not the plain detekt task.
+complexity:
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 15
+  LongMethod:
+    active: true
+    threshold: 200
+  LongParameterList:
+    active: true
+    # Default-valued properties are the optional fields of a wire type.
+    ignoreDefaultParameters: true
+    ignoreDataClasses: true
+
+coroutines:
+  GlobalCoroutineUsage:
+    active: true
+
+exceptions:
+  SwallowedException:
+    active: true
+  TooGenericExceptionCaught:
+    active: true
+
+potential-bugs:
+  ElseCaseInsteadOfExhaustiveWhen:
+    active: true
+  IgnoredReturnValue:
+    active: true
+  UnsafeCallOnNullableType:
+    active: true
+  UnsafeCast:
+    active: true
+
+style:
+  ForbiddenImport:
+    active: true
+    imports:
+      - value: "java.*"
+        reason: "core's common code must run on iOS too"
+      - value: "javax.*"
+        reason: "core's common code must run on iOS too"
+      - value: "android.*"
+        reason: "core has no platform code"
+    excludes: ["**/jvmMain/**", "**/jvmTest/**"]

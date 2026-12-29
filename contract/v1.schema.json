@@ -1,0 +1,448 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Interface",
+  "description": "Every document of version 1, so one schema holds them all. Never sent.",
+  "type": "object",
+  "properties": {
+    "answer": {
+      "$ref": "#/$defs/Answer"
+    },
+    "challenge": {
+      "$ref": "#/$defs/Challenge"
+    },
+    "command": {
+      "$ref": "#/$defs/Command"
+    },
+    "items": {
+      "$ref": "#/$defs/Items"
+    },
+    "pair_ask": {
+      "$ref": "#/$defs/PairAsk"
+    },
+    "paired": {
+      "$ref": "#/$defs/Paired"
+    },
+    "plan": {
+      "$ref": "#/$defs/Plan"
+    },
+    "plans": {
+      "$ref": "#/$defs/Plans"
+    },
+    "projects": {
+      "$ref": "#/$defs/Projects"
+    }
+  },
+  "required": [
+    "items",
+    "plans",
+    "plan",
+    "pair_ask",
+    "paired",
+    "challenge",
+    "command",
+    "answer",
+    "projects"
+  ],
+  "$defs": {
+    "Answer": {
+      "description": "What a command that was carried out says.",
+      "type": "object",
+      "properties": {
+        "said": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "version",
+        "said"
+      ]
+    },
+    "Challenge": {
+      "description": "A nonce a command is signed over, used once.",
+      "type": "object",
+      "properties": {
+        "expires": {
+          "description": "Seconds since the Unix epoch; a command signs it as given.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "nonce": {
+          "description": "64 lowercase hex.",
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "version",
+        "nonce",
+        "expires"
+      ]
+    },
+    "Command": {
+      "description": "What a paired device sends to be carried out.",
+      "type": "object",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/CommandAction"
+        },
+        "device": {
+          "type": "string"
+        },
+        "digest": {
+          "description": "The `digest` of the `Plan` the device was given; `-` for an idea.",
+          "type": "string"
+        },
+        "expires": {
+          "description": "Of the same `Challenge`.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "nonce": {
+          "description": "Of a `Challenge`.",
+          "type": "string"
+        },
+        "signature": {
+          "description": "128 lowercase hex: r then s.",
+          "type": "string"
+        },
+        "target": {
+          "description": "The plan id; the project key for an idea.",
+          "type": "string"
+        },
+        "text": {
+          "description": "Empty for an approval; the changes asked for, or the idea, at most 16 KiB.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "device",
+        "action",
+        "target",
+        "digest",
+        "nonce",
+        "expires",
+        "text",
+        "signature"
+      ]
+    },
+    "CommandAction": {
+      "description": "What a command may ask for.",
+      "type": "string",
+      "enum": [
+        "approve",
+        "changes",
+        "idea"
+      ]
+    },
+    "Item": {
+      "description": "One thing that needs the owner or runs now.",
+      "type": "object",
+      "properties": {
+        "detail": {
+          "type": "string"
+        },
+        "id": {
+          "description": "`plan:<id>`, `run:<id>`, `release:<project>:<repository>:<number>`, `deploy:<digest>` or `file:<name>`.",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ItemKind"
+        },
+        "plan": {
+          "description": "The plan this is about.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "project": {
+          "type": "string"
+        },
+        "since": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "what": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "what",
+        "title",
+        "project",
+        "detail"
+      ]
+    },
+    "ItemKind": {
+      "description": "What an item is.",
+      "type": "string",
+      "enum": [
+        "merge-release",
+        "merge-build",
+        "approve-deployment",
+        "blocked",
+        "failed",
+        "review-plan",
+        "review-epic",
+        "start-build",
+        "broken",
+        "working",
+        "notice",
+        "merged",
+        "pull-opened",
+        "built",
+        "deployed"
+      ]
+    },
+    "Items": {
+      "description": "What needs the owner and what runs now.",
+      "type": "object",
+      "properties": {
+        "needs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Item"
+          }
+        },
+        "now": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Item"
+          }
+        },
+        "older": {
+          "description": "Rows left out as stale.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        },
+        "recent": {
+          "description": "What happened in the last 24 hours, newest first, one per thing.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Item"
+          }
+        },
+        "version": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "version",
+        "needs",
+        "now",
+        "recent",
+        "older",
+        "warnings"
+      ]
+    },
+    "PairAsk": {
+      "description": "What a client sends to be paired.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "The pairing code, as typed: case, spaces and `-` do not matter.",
+          "type": "string"
+        },
+        "key": {
+          "description": "130 lowercase hex: an uncompressed P-256 point.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "key"
+      ]
+    },
+    "Paired": {
+      "description": "The device a code made.",
+      "type": "object",
+      "properties": {
+        "device": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "version",
+        "device",
+        "name"
+      ]
+    },
+    "Plan": {
+      "description": "One plan's text and what was checked of it.",
+      "type": "object",
+      "properties": {
+        "approved": {
+          "type": "string"
+        },
+        "checked": {
+          "description": "What `plan show` prints, control and direction characters included.",
+          "type": "string"
+        },
+        "digest": {
+          "description": "The revision digest of `text`, as `plan digest` says it: what an approval names. Not the sha256 of the bytes,\nsince the header fields the daemon rewrites are left out.",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "pr": {
+          "type": "string"
+        },
+        "project": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "text": {
+          "description": "The file as it is, control and direction characters included.",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "version",
+        "id",
+        "title",
+        "project",
+        "status",
+        "approved",
+        "pr",
+        "digest",
+        "text",
+        "checked"
+      ]
+    },
+    "PlanRow": {
+      "description": "One plan of the list, as its file's header says it.",
+      "type": "object",
+      "properties": {
+        "approved": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "pr": {
+          "type": "string"
+        },
+        "project": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "project",
+        "status",
+        "approved",
+        "pr"
+      ]
+    },
+    "Plans": {
+      "description": "The plans, newest id first, and a line for each file that could not be read.",
+      "type": "object",
+      "properties": {
+        "broken": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "plans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PlanRow"
+          }
+        },
+        "version": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "version",
+        "plans",
+        "broken"
+      ]
+    },
+    "Projects": {
+      "description": "The projects an idea may name, sorted.",
+      "type": "object",
+      "properties": {
+        "projects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "version": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "version",
+        "projects"
+      ]
+    }
+  }
+}
