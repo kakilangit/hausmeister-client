@@ -46,7 +46,7 @@ mapOf("detektJvmMain" to "Main", "detektJvmTest" to "Test").forEach { (task, hal
 }
 
 tasks.named<Test>("jvmTest") {
-    val schema = rootProject.file("contract/v1.schema.json")
+    val schema = rootProject.file("contract/openapi.json")
     inputs.file(schema).withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty("contract.schema", schema.path)
 }

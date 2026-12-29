@@ -10,7 +10,7 @@ mkdir -p "$repo/scripts" "$repo/core" "$repo/contract" "$repo/gradle" "$repo/and
 cp "$scripts/stamp.sh" "$repo/scripts/"
 git -C "$repo" init -q
 echo 'one' >"$repo/core/a.kt"
-echo '{}' >"$repo/contract/v1.schema.json"
+echo '{}' >"$repo/contract/openapi.json"
 echo '[versions]' >"$repo/gradle/libs.versions.toml"
 echo '0.0.0' >"$repo/android/version.txt"
 
@@ -31,7 +31,7 @@ check && fail "a missing stamp passed"
 stamp
 check || fail "a fresh stamp was refused"
 
-for file in core/a.kt contract/v1.schema.json gradle/libs.versions.toml; do
+for file in core/a.kt contract/openapi.json gradle/libs.versions.toml; do
     echo 'changed' >>"$repo/$file"
     check && fail "a change to $file passed"
     stamp

@@ -23,9 +23,9 @@ file, commit message or pull request.
 ## Layout
 
 - `contract/` is a copy from one hausmeister commit, named in `SOURCE`. Update it as a whole from a
-  newer commit; never edit the schema here. The README's example machine name stays `machine.example`.
+  newer commit; never edit the document here. The README's example machine name stays `machine.example`.
 - `core/` is Kotlin Multiplatform: types, rules and ports (interfaces), no platform code. A type the
-  contract describes is written by hand from the schema, and a test compares them. [CI]
+  contract describes is written by hand from the OpenAPI document, and a test compares them. [CI]
 - A client is a folder of adapters over core's ports, with a `version.txt`: `android/` now,
   `ios/` and `web/` when they exist. A new client also gets an entry in `release-please-config.json`
   and `.release-please-manifest.json`.

@@ -18,4 +18,6 @@ public data class Item(
     val plan: String? = null,
     val since: String? = null,
     val url: String? = null,
+    /** The plan's repositories; absent when there are none. */
+    val repos: List<String> = emptyList(),
 )

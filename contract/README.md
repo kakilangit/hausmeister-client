@@ -1,8 +1,10 @@
 # The client interface
 
-What a client of the dashboard may rely on: version 1. [`v1.schema.json`](v1.schema.json) is its description. It is
-generated from the types in `crates/interface`, never edited by hand; after a change there, write it again with
-`cargo test -p hausmeister-interface -- --ignored write_the_schema`.
+What a client of the dashboard may rely on: version 1. [`openapi.json`](openapi.json) is the contract: the routes, the
+token, the refusals and every type. A client that cannot read this repository keeps a copy of it. It is generated from the
+routes in `crates/adapter-web` and the types in `crates/interface`, never edited by hand; after a change there, write it
+again with `cargo test -p hausmeister-adapter-web -- --ignored write_the_document`. This page says what the document
+cannot.
 
 ## Token
 
@@ -10,46 +12,19 @@ generated from the types in `crates/interface`, never edited by hand; after a ch
 it with every request as `Authorization: Bearer <token>`. The address and the token are secrets. Removing
 `secrets/web-token` of the state folder and restarting the daemon revokes every client.
 
-## Routes
+## Refusals
 
-| Method | Path | Answer |
-|---|---|---|
-| `GET` | `/api/v1/items` | `Items`: what needs the owner (`needs`), what runs now (`now`) and what happened (`recent`) |
-| `GET` | `/api/v1/projects` | `Projects`: the projects an idea may name, sorted |
-| `GET` | `/api/v1/plans` | `Plans`: every plan, newest id first, and the unreadable files (`broken`); over 2000 files the read is refused |
-| `GET` | `/api/v1/plans/{id}` | `Plan`: one plan's text, its revision digest and what `plan show` says (`checked`); `502` for no such plan |
-| `POST` | `/api/v1/pair` | takes `PairAsk`, answers `Paired`: see "Pairing" |
-| `GET` | `/api/v1/challenge` | `Challenge`: a nonce and when it expires, for one command |
-| `POST` | `/api/v1/command` | takes `Command`, answers `Answer`: see "Commands" |
-
-| Refusal | Meaning |
-|---|---|
-| `401` | no token, or not this one |
-| `400` | the body of a `POST` is not what the path takes |
-| `403` | not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that pairs nothing, or a command that is used or too old, from a device that is not paired, or with a signature that does not hold |
-| `405` | neither a `GET` nor a `POST` to a path that takes one |
-| `409` | 16 devices are paired already, or the command was refused: the body says why |
-| `413` | the body is over 128 KiB |
-| `415` | a `POST` that is not `application/json` |
-| `500` | the device files cannot be used, or no challenge can be made |
-| `502` | the read was refused, or not answered |
-| `503` | the daemon is not running, or too many requests at once |
-| `504` | it took too long; after a command, it may or may not have been carried out: read again before trying |
-
-A refusal's body is plain text for a person; a client decides on the status. A failed read is never an empty list.
-`older` counts rows left out as stale, and `warnings` says what may be missing.
+A method that a path does not take is answered with `405`. A refusal's body is plain text for a person; a client decides
+on the status. A failed read is never an empty list. `older` counts rows left out as stale, and `warnings` says what may
+be missing.
 
 ## Pairing
 
 `hausmeister web pair <name>` prints a code. A client makes a P-256 key pair, keeps the private key and sends the code
-with the public key:
-
-```json
-{"code":"7K3M9-Q2XTD","key":"04ab…"}
-```
+with the public key.
 
 `key` is the uncompressed point as 130 lowercase hex characters: `04`, then X, then Y. The case of the code, spaces and
-`-` do not matter. The answer is `{"version":1,"device":"<id>","name":"<name>"}`.
+`-` do not matter.
 
 A `POST` carries the token, `Content-Type: application/json` and `Origin`. A browser sends the page's own `Origin`; a
 client that is not a browser sends `Origin: https://<the machine's name>`, the name in the address it was given.
@@ -61,11 +36,6 @@ code answer alike with `403`: ask the owner for a new one.
 
 A paired device may approve a plan, ask for changes to one and give an idea, and nothing else. It reads what the
 command is about, takes a `Challenge`, signs, and sends a `Command`:
-
-```json
-{"device":"<id>","action":"approve","target":"<plan id>","digest":"<64 hex>",
- "nonce":"<64 hex>","expires":1900000000,"text":"","signature":"<128 hex>"}
-```
 
 | `action` | `target` | `digest` | `text` | Does |
 |---|---|---|---|---|
@@ -97,8 +67,8 @@ never sent again as it is: take a new challenge and sign again.
 A client never resends an idea by itself: a second send starts a second planner. After a `504`, or no answer, it asks
 the owner, who looks at `/api/v1/items` first.
 
-The answer is `{"version":1,"said":"<what the daemon said>"}`. A plan that changed since it was read, and whatever the
-daemon refuses, is answered with `409`. Pairing and commands are the only writes.
+A plan that changed since it was read, and whatever the daemon refuses, is answered with `409`. Pairing and commands are
+the only writes.
 
 ## Plan text
 
@@ -130,6 +100,11 @@ An `id` names the thing an item is about:
 
 `<repository>` is the name of the checkout's folder. A plan with two needs, such as a review and a failed run, gives two
 items with one `id`. In `needs` the pair of `id` and `kind` is unique: key on it.
+
+## Repositories
+
+`project` is the project an item belongs to. `repos` lists the repositories of the plan it is about; it is absent when
+the plan names none, when the item is not about a plan, and in a notice. A client shows `project / repo, repo`.
 
 ## What happened
 

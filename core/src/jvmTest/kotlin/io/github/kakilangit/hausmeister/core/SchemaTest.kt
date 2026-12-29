@@ -47,7 +47,9 @@ class SchemaTest {
         InterfaceJson
             .parseToJsonElement(File(assertNotNull(System.getProperty("contract.schema"))).readText())
             .jsonObject
-            .getValue("\$defs")
+            .getValue("components")
+            .jsonObject
+            .getValue("schemas")
             .jsonObject
 
     // A type the contract gains must get a Kotlin type, and no type may outlive the contract.
@@ -96,7 +98,7 @@ class SchemaTest {
             is JsonPrimitive -> {
                 when (type.content) {
                     "array" -> "array<${schemaShape(property.getValue("items").jsonObject)}>"
-                    "integer" -> property.getValue("format").jsonPrimitive.content
+                    "integer" -> integerShape(property)
                     else -> type.content
                 }
             }
@@ -105,6 +107,12 @@ class SchemaTest {
                 error("a type is a word or a list of words")
             }
         }
+    }
+
+    // OpenAPI says an unsigned integer as a signed format with a minimum of zero.
+    private fun integerShape(property: JsonObject): String {
+        val format = property.getValue("format").jsonPrimitive.content
+        return if (property["minimum"]?.jsonPrimitive?.content == "0") "u$format" else format
     }
 
     private fun typeShape(type: SerialDescriptor): String {
