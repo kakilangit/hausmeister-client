@@ -1,5 +1,5 @@
 # Checks every pull request and every push to main: this repository's `make ci`, on GitHub-hosted
-# runners only. The repository is public: no self-hosted runner, no secret, no pull_request_target.
+# Linux runners only, through spaeti's reusable JDK CI. The repository is public: no self-hosted runner, no secret, no pull_request_target.
 name: CI
 
 on:
@@ -17,15 +17,9 @@ concurrency:
 
 jobs:
   gate:
-    name: make ci
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "21"
-      - run: make ci
+    permissions:
+      contents: read
+    uses: kakilangit/spaeti/.github/workflows/reusable-jdk-ci.yml@v0.15.0
+    with:
+      java-version: "21"
+      gate: '[{"name": "make ci", "run": "make ci"}]'
