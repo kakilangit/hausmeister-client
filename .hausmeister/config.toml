@@ -1,0 +1,9 @@
+[repo]
+tier = "production"
+default-branch = "main"
+push-default-branch = false
+[deploy]
+trigger = ["tag:*-v*", "merge-head:release-please--*"]
+[release]
+pr-title = "conventional"
+tag-prefix = "android-v"
