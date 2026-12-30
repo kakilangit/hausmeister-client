@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.roborazzi)
     id("hausmeister.app-version")
 }
 
@@ -41,6 +42,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
+    // Robolectric reads the merged resources and manifest.
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     lint {
         warningsAsErrors = true
     }
@@ -52,6 +58,11 @@ kotlin {
     compilerOptions {
         allWarningsAsErrors.set(true)
     }
+}
+
+// The screenshot tests write here. As an output, deleting a picture makes the tests run again.
+tasks.withType<Test>().matching { it.name == "testDebugUnitTest" }.configureEach {
+    outputs.dir(layout.buildDirectory.dir("screenshots")).withPropertyName("screenshots")
 }
 
 // detekt 1.23 makes no variant tasks under AGP's built-in Kotlin, so the plain task reads the sources,
@@ -70,4 +81,9 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.kotlinx.coroutines.android)
+    testImplementation(libs.androidx.test.espresso.core)
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
 }

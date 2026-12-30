@@ -10,17 +10,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import io.github.kakilangit.hausmeister.android.ui.theme.HausmeisterTheme
 
 public class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { EmptyScreen() }
+        setContent { HausmeisterTheme { EmptyScreen() } }
     }
 }
 
 @Composable
-private fun EmptyScreen() {
+internal fun EmptyScreen() {
     Scaffold { insets ->
         Box(Modifier.fillMaxSize().padding(insets))
     }

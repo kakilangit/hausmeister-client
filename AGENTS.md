@@ -52,7 +52,10 @@ file, commit message or pull request.
 
 ## Commands
 
-`make help` lists them: `fmt`, `lint`, `test`, `build`, `stamp`, `ci`. They need a JDK 21 and an Android SDK.
+`make help` lists them: `fmt`, `lint`, `test`, `screenshots`, `build`, `stamp`, `ci`. They need a JDK 21 and an Android SDK.
+
+Colours and sizes are written only in `android/`'s `ui/theme/Theme.kt`, with the values of `DESIGN.md`. A change to a screen
+is looked at in `android/build/screenshots/` before it is merged; no picture goes into git.
 
 Android lint runs with warnings as errors. detekt reads the Android sources without type resolution, with
 `config/detekt/android.yml` laid over the shared rules.
