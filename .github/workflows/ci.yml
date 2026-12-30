@@ -1,0 +1,25 @@
+# Checks every pull request and every push to main: this repository's `make ci`, on GitHub-hosted
+# Linux runners only, through spaeti's reusable JDK CI. The repository is public: no self-hosted runner, no secret, no pull_request_target.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Superseded pull request runs are cancelled; every push to main finishes.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  gate:
+    permissions:
+      contents: read
+    uses: kakilangit/spaeti/.github/workflows/reusable-jdk-ci.yml@v0.15.0
+    with:
+      java-version: "21"
+      gate: '[{"name": "make ci", "run": "make ci"}]'

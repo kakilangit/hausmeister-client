@@ -1,0 +1,1019 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "hausmeister client interface",
+    "version": "1"
+  },
+  "paths": {
+    "/api/v1/challenge": {
+      "get": {
+        "summary": "A nonce and when it expires, for one command.",
+        "operationId": "challenge",
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Challenge"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or not this one.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, from a device that is not paired, or with a signature that\ndoes not hold.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "No challenge can be made.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The daemon is not running, or too many requests at once.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "It took too long; after a command, it may or may not have been carried out: read again before trying.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/command": {
+      "post": {
+        "summary": "Carries out what a paired device signed: an approval, changes to a plan or an idea.",
+        "operationId": "command",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Command"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not what the path takes.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or not this one.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, from a device that is not paired, or with a signature that\ndoes not hold.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "16 devices are paired already, or the command was refused: the body says why.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 128 KiB.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "A `POST` that is not `application/json`.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The device files cannot be used.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The daemon is not running, or too many requests at once.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "It took too long; after a command, it may or may not have been carried out: read again before trying.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/items": {
+      "get": {
+        "summary": "What needs the owner, what runs now and what happened.",
+        "operationId": "items",
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Items"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or not this one.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, from a device that is not paired, or with a signature that\ndoes not hold.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The read was refused, or not answered.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The daemon is not running, or too many requests at once.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "It took too long; after a command, it may or may not have been carried out: read again before trying.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pair": {
+      "post": {
+        "summary": "Trades the waiting code and a public key for a device.",
+        "operationId": "pair",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PairAsk"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paired"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not what the path takes.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or not this one.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, from a device that is not paired, or with a signature that\ndoes not hold.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "16 devices are paired already, or the command was refused: the body says why.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 128 KiB.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "A `POST` that is not `application/json`.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The device files cannot be used.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The daemon is not running, or too many requests at once.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "It took too long; after a command, it may or may not have been carried out: read again before trying.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans": {
+      "get": {
+        "summary": "Every plan, newest id first, and the unreadable files. Over 2000 files the read is refused.",
+        "operationId": "plan_list",
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plans"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or not this one.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, from a device that is not paired, or with a signature that\ndoes not hold.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The read was refused, or not answered.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The daemon is not running, or too many requests at once.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "It took too long; after a command, it may or may not have been carried out: read again before trying.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/{id}": {
+      "get": {
+        "summary": "One plan's text, its revision digest and what `plan show` says. `502` for no such plan.",
+        "operationId": "plan",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The plan id.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or not this one.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, from a device that is not paired, or with a signature that\ndoes not hold.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The read was refused, or not answered.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The daemon is not running, or too many requests at once.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "It took too long; after a command, it may or may not have been carried out: read again before trying.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects": {
+      "get": {
+        "summary": "The projects an idea may name, sorted.",
+        "operationId": "projects",
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Projects"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or not this one.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, from a device that is not paired, or with a signature that\ndoes not hold.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The read was refused, or not answered.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The daemon is not running, or too many requests at once.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "It took too long; after a command, it may or may not have been carried out: read again before trying.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Answer": {
+        "type": "object",
+        "description": "What a command that was carried out says.",
+        "required": [
+          "version",
+          "said"
+        ],
+        "properties": {
+          "said": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "Challenge": {
+        "type": "object",
+        "description": "A nonce a command is signed over, used once.",
+        "required": [
+          "version",
+          "nonce",
+          "expires"
+        ],
+        "properties": {
+          "expires": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Seconds since the Unix epoch; a command signs it as given.",
+            "minimum": 0
+          },
+          "nonce": {
+            "type": "string",
+            "description": "64 lowercase hex."
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "Command": {
+        "type": "object",
+        "description": "What a paired device sends to be carried out.",
+        "required": [
+          "device",
+          "action",
+          "target",
+          "digest",
+          "nonce",
+          "expires",
+          "text",
+          "signature"
+        ],
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/CommandAction"
+          },
+          "device": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string",
+            "description": "The `digest` of the `Plan` the device was given; `-` for an idea."
+          },
+          "expires": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Of the same `Challenge`.",
+            "minimum": 0
+          },
+          "nonce": {
+            "type": "string",
+            "description": "Of a `Challenge`."
+          },
+          "signature": {
+            "type": "string",
+            "description": "128 lowercase hex: r then s."
+          },
+          "target": {
+            "type": "string",
+            "description": "The plan id; the project key for an idea."
+          },
+          "text": {
+            "type": "string",
+            "description": "Empty for an approval; the changes asked for, or the idea, at most 16 KiB."
+          }
+        },
+        "additionalProperties": false
+      },
+      "CommandAction": {
+        "type": "string",
+        "description": "What a command may ask for.",
+        "enum": [
+          "approve",
+          "changes",
+          "idea"
+        ]
+      },
+      "Item": {
+        "type": "object",
+        "description": "One thing that needs the owner or runs now.",
+        "required": [
+          "id",
+          "kind",
+          "what",
+          "title",
+          "project",
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "description": "`plan:<id>`, `run:<id>`, `release:<project>:<repository>:<number>`, `deploy:<digest>` or `file:<name>`."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ItemKind"
+          },
+          "plan": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The plan this is about."
+          },
+          "project": {
+            "type": "string"
+          },
+          "repos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The plan's repositories; absent when there are none."
+          },
+          "since": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "what": {
+            "type": "string"
+          }
+        }
+      },
+      "ItemKind": {
+        "type": "string",
+        "description": "What an item is.",
+        "enum": [
+          "merge-release",
+          "merge-build",
+          "approve-deployment",
+          "blocked",
+          "failed",
+          "review-plan",
+          "review-epic",
+          "start-build",
+          "broken",
+          "working",
+          "notice",
+          "merged",
+          "pull-opened",
+          "built",
+          "deployed"
+        ]
+      },
+      "Items": {
+        "type": "object",
+        "description": "What needs the owner and what runs now.",
+        "required": [
+          "version",
+          "needs",
+          "now",
+          "recent",
+          "older",
+          "warnings"
+        ],
+        "properties": {
+          "needs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          },
+          "now": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          },
+          "older": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows left out as stale.",
+            "minimum": 0
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "description": "What happened in the last 24 hours, newest first, one per thing."
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What may be missing."
+          }
+        }
+      },
+      "PairAsk": {
+        "type": "object",
+        "description": "What a client sends to be paired.",
+        "required": [
+          "code",
+          "key"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The pairing code, as typed: case, spaces and `-` do not matter."
+          },
+          "key": {
+            "type": "string",
+            "description": "130 lowercase hex: an uncompressed P-256 point."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Paired": {
+        "type": "object",
+        "description": "The device a code made.",
+        "required": [
+          "version",
+          "device",
+          "name"
+        ],
+        "properties": {
+          "device": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "Plan": {
+        "type": "object",
+        "description": "One plan's text and what was checked of it.",
+        "required": [
+          "version",
+          "id",
+          "title",
+          "project",
+          "status",
+          "approved",
+          "pr",
+          "digest",
+          "text",
+          "checked"
+        ],
+        "properties": {
+          "approved": {
+            "type": "string"
+          },
+          "checked": {
+            "type": "string",
+            "description": "What `plan show` prints, control and direction characters included."
+          },
+          "digest": {
+            "type": "string",
+            "description": "The revision digest of `text`, as `plan digest` says it: what an approval names. Not the sha256 of the bytes,\nsince the header fields the daemon rewrites are left out."
+          },
+          "id": {
+            "type": "string"
+          },
+          "pr": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "description": "The file as it is, control and direction characters included."
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "PlanRow": {
+        "type": "object",
+        "description": "One plan of the list, as its file's header says it.",
+        "required": [
+          "id",
+          "title",
+          "project",
+          "status",
+          "approved",
+          "pr"
+        ],
+        "properties": {
+          "approved": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "pr": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "Plans": {
+        "type": "object",
+        "description": "The plans, newest id first, and a line for each file that could not be read.",
+        "required": [
+          "version",
+          "plans",
+          "broken"
+        ],
+        "properties": {
+          "broken": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanRow"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "Projects": {
+        "type": "object",
+        "description": "The projects an idea may name, sorted.",
+        "required": [
+          "version",
+          "projects"
+        ],
+        "properties": {
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "token": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "security": [
+    {
+      "token": []
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# Every version is pinned here: newest stable releases, no alpha, beta or rc.
+[versions]
+kotlin = "2.5.0"
+serialization = "1.13.0"
+ktlint = "2.0.0"
+# Newest stable; 2.x exists only as alpha.
+detekt = "1.23.8"
+
+[libraries]
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+ktlint-cli = { module = "io.github.ktlint.core:ktlint-cli", version.ref = "ktlint" }
+
+[plugins]
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }

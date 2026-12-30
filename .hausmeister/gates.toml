@@ -1,0 +1,23 @@
+# What a submitted task must pass here: the commit message and paths are held to
+# the rules of `hausmeister guard`, and the owner's reviewer reads the change.
+# Continuous integration judges the pull request.
+[gate.guard]
+kind = "guard"
+needs = []
+parallel = true
+
+# A High finding fails it. It waits for guard, so a commit that breaks a rule
+# costs no model run.
+[gate.review]
+kind = "review"
+role = "reviewer"
+needs = ["guard"]
+parallel = true
+
+# What CI runs, run on the host in a clean clone of the commit. It needs a JDK 21
+# on the daemon's PATH ([daemon] path in settings.toml).
+[gate.ci-local]
+command = ["make", "ci"]
+seconds = 3600
+needs = []
+parallel = true
