@@ -1,8 +1,11 @@
 # Android
 
-The app, for Android 17 (API 37) only: Jetpack Compose with Material 3 over `core/`. So far it shows one empty screen.
-The theme is `ui/theme/Theme.kt`, the only place with colours and sizes; `ThemeScreenshotTest` draws the screen.
+The app, for Android 17 (API 37) only: Jetpack Compose with Material 3 over `core/`. So far it pairs the phone with one machine.
+The theme is `ui/theme/Theme.kt`, the only place with colours and sizes; the screenshot tests draw the screens.
 `build-logic/` holds what the build script computes, with its tests.
+
+`pairing/` takes the dashboard link and the pairing code, asks for local network access, pairs, and forgets the
+machine again.
 
 `net/` is core's `Transport`: https only. `keep/` holds the link and device, encrypted with a Keystore key in a file no
 backup reads, and the signing key, which needs a screen lock and the owner for each use. The tests use fakes: the
