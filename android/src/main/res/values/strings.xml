@@ -69,4 +69,13 @@
     <string name="sign_not_sent">Cannot reach the machine. Nothing was sent.</string>
     <string name="sign_cancelled">Not unlocked. Nothing was sent.</string>
     <string name="sign_no_key">This phone has no signing key any more. Forget this machine and pair again.</string>
+
+    <string name="notify_channel">Needs you</string>
+    <string name="notify_locked">Something needs you</string>
+    <string name="notify_pair_again">Pair again</string>
+    <plurals name="notify_more">
+        <item quantity="one">%1$d more needs you</item>
+        <item quantity="other">%1$d more need you</item>
+    </plurals>
+    <string name="notify_off">Notifications are off: nothing will tell you when something needs you.</string>
 </resources>

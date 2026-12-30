@@ -92,6 +92,12 @@ public class ItemsScreenshotTest {
     }
 
     @Test
+    public fun aListThatSaysNotificationsAreOff() {
+        val content = @Composable { ItemsScreen(empty, false, {}, {}, {}, silent = true) }
+        assertEquals(LIGHT, render("items-silent-light", content))
+    }
+
+    @Test
     public fun aPlanInLight() {
         assertEquals(LIGHT, render("plan-light") { PlanScreen(plan, false, {}) })
     }

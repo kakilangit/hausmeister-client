@@ -10,6 +10,9 @@ machine again.
 
 `items/` is the list and the plan, side by side on a wide screen: read when in front or pulled down, never stored.
 
+`notify/` checks every 15 minutes, at the earliest, while paired, and posts a notification for what newly needs the
+owner. There is no push service; a failed check is quiet.
+
 `sign/` answers a plan with one signed command; its unlock (`PromptSigner.kt`) is proven on a phone.
 
 `net/` is core's `Transport`: https only. `keep/` holds the link and device, encrypted with a Keystore key in a file no
