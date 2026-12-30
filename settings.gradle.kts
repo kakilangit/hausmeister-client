@@ -1,5 +1,7 @@
 pluginManagement {
+    includeBuild("android/build-logic")
     repositories {
+        google()
         mavenCentral()
         gradlePluginPortal()
     }
@@ -8,6 +10,7 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        google()
         mavenCentral()
     }
 }
@@ -15,3 +18,4 @@ dependencyResolutionManagement {
 rootProject.name = "hausmeister-client"
 
 include(":core")
+include(":android")

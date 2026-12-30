@@ -1,4 +1,6 @@
 plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.detekt) apply false
@@ -20,7 +22,16 @@ dependencies {
     ktlint(libs.ktlint.cli)
 }
 
-val kotlinSources = listOf("*.kts", "core/*.kts", "core/src/**/*.kt")
+val kotlinSources =
+    listOf(
+        "*.kts",
+        "core/*.kts",
+        "core/src/**/*.kt",
+        "android/*.kts",
+        "android/src/**/*.kt",
+        "android/build-logic/*.kts",
+        "android/build-logic/src/**/*.kt",
+    )
 
 tasks.register<JavaExec>("ktlintCheck") {
     group = "verification"

@@ -1,0 +1,73 @@
+import io.github.kakilangit.hausmeister.android.buildlogic.AppVersion
+import io.github.kakilangit.hausmeister.android.buildlogic.appVersion
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.detekt)
+    id("hausmeister.app-version")
+}
+
+val release: AppVersion.Read =
+    when (val read = appVersion(providers.fileContents(layout.projectDirectory.file("version.txt")).asText.orNull)) {
+        is AppVersion.Read -> read
+        is AppVersion.Refused -> throw GradleException("android/version.txt: ${read.reason}")
+    }
+
+android {
+    namespace = "io.github.kakilangit.hausmeister.android"
+    compileSdk {
+        version =
+            release(37) {
+                minorApiLevel = 2
+            }
+    }
+
+    defaultConfig {
+        applicationId = "io.github.kakilangit.hausmeister.android"
+        minSdk = 37
+        targetSdk = 37
+        // AGP refuses 0, which 0.0.0 gives before the first release: the code is then left unset.
+        if (release.code > 0) versionCode = release.code
+        versionName = release.name
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    lint {
+        warningsAsErrors = true
+    }
+}
+
+kotlin {
+    explicitApi()
+    jvmToolchain(21)
+    compilerOptions {
+        allWarningsAsErrors.set(true)
+    }
+}
+
+// detekt 1.23 makes no variant tasks under AGP's built-in Kotlin, so the plain task reads the sources,
+// without type resolution.
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"), rootProject.file("config/detekt/android.yml"))
+    source.setFrom("src", "build-logic/src")
+}
+
+dependencies {
+    implementation(project(":core"))
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.kotlinx.coroutines.android)
+}

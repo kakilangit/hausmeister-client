@@ -22,4 +22,4 @@ jobs:
     uses: kakilangit/spaeti/.github/workflows/reusable-jdk-ci.yml@v0.15.0
     with:
       java-version: "21"
-      gate: '[{"name": "make ci", "run": "make ci"}]'
+      gate: '[{"name": "make ci", "run": "sh scripts/android-sdk.sh && make ci"}]'
