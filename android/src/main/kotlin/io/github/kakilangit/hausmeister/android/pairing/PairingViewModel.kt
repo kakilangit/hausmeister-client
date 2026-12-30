@@ -48,7 +48,7 @@ internal class PairingViewModel(
         viewModelScope.launch {
             current.value =
                 when (val kept = withContext(blocking) { secrets.read() }) {
-                    is Kept.Found -> PairingState.Paired(kept.pairing.name).also { use(kept.pairing.link) }
+                    is Kept.Found -> PairingState.Paired(kept.pairing.name).also { use(kept.pairing) }
                     Kept.Empty -> PairingState.NeedsLink()
                     Kept.Unreadable -> PairingState.NeedsLink(PairingFailure.Unreadable)
                 }
@@ -112,9 +112,9 @@ internal class PairingViewModel(
     }
 
     /** Drops what the last machine's screens held, and takes the one behind [link]. */
-    private fun use(link: Link?) {
+    private fun use(pairing: Pairing?) {
         machine?.viewModelStore?.clear()
-        machine = link?.let { Machine(HausmeisterApi(it, transport)) }
+        machine = pairing?.let { Machine(HausmeisterApi(it.link, transport), it.link, transport, it.device) }
     }
 
     private suspend fun pairWith(
@@ -158,8 +158,9 @@ internal class PairingViewModel(
         to: Link,
         paired: Paired,
     ): PairingState {
-        val kept = withContext(blocking) { secrets.keep(Pairing(to, paired.device, paired.name)) }
-        if (kept) use(to)
+        val pairing = Pairing(to, paired.device, paired.name)
+        val kept = withContext(blocking) { secrets.keep(pairing) }
+        if (kept) use(pairing)
         return if (kept) PairingState.Paired(paired.name) else PairingState.NeedsCode(PairingFailure.NotKept)
     }
 }
@@ -167,5 +168,8 @@ internal class PairingViewModel(
 /** The paired machine and what its screens hold, dropped with it so that the next one shows none of it. */
 internal class Machine(
     val api: HausmeisterApi,
+    val link: Link,
+    val transport: Transport,
+    val device: String,
     override val viewModelStore: ViewModelStore = ViewModelStore(),
 ) : ViewModelStoreOwner
