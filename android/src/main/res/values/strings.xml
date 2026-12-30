@@ -1,4 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">hausmeister</string>
+
+    <string name="link_title">Connect to your machine</string>
+    <string name="link_help">Paste the address that “hausmeister web link” prints.</string>
+    <string name="link_label">Dashboard link</string>
+    <string name="link_continue">Continue</string>
+
+    <string name="code_title">Pair this phone</string>
+    <string name="code_help">Type the code that “hausmeister web pair” prints.</string>
+    <string name="code_label">Pairing code</string>
+    <string name="code_pair">Pair</string>
+    <string name="code_other_link">Use another link</string>
+
+    <string name="pairing">Pairing…</string>
+
+    <string name="paired_title">This phone is paired as</string>
+    <string name="paired_forget">Forget this machine</string>
+
+    <string name="failure_not_a_link">That is not a dashboard link</string>
+    <string name="failure_unreadable">The stored pairing cannot be read. Pair again.</string>
+    <string name="failure_no_local_network">Allow local network access to reach the machine</string>
+    <string name="failure_no_screen_lock">Set a screen lock first</string>
+    <string name="failure_no_key">This phone could not make a signing key</string>
+    <string name="failure_code_refused">Wrong or expired code. Ask for a new one.</string>
+    <string name="failure_token_refused">The link\'s token is not valid any more</string>
+    <string name="failure_unreachable">Cannot reach the machine. Is the VPN on?</string>
+    <string name="failure_refused">The machine refused to pair</string>
+    <string name="failure_unavailable">The machine cannot pair right now. Try again with a new code.</string>
+    <string name="failure_malformed">The machine\'s answer cannot be read</string>
+    <string name="failure_server">The machine answered with error %1$d</string>
+    <string name="failure_not_kept">The pairing could not be saved on this phone. Ask for a new code.</string>
+    <string name="failure_not_forgotten">Not everything could be removed. Try again.</string>
 </resources>
