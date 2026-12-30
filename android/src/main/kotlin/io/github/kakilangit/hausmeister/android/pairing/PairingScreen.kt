@@ -45,9 +45,12 @@ internal class PairingActions(
     val forget: () -> Unit,
 )
 
-/** The screen on [model]. Local network access is asked for each time the owner presses "Pair". */
+/** The screen on [model], and [paired] once it is. Local network access is asked for at each "Pair". */
 @Composable
-internal fun PairingRoute(model: PairingViewModel) {
+internal fun PairingRoute(
+    model: PairingViewModel,
+    paired: @Composable (footer: @Composable () -> Unit) -> Unit,
+) {
     val state by model.state.collectAsStateWithLifecycle()
     val localNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission(), model::pair)
     val actions =
@@ -60,13 +63,14 @@ internal fun PairingRoute(model: PairingViewModel) {
             useOtherLink = model::useOtherLink,
             forget = model::forget,
         )
-    PairingScreen(state, actions)
+    PairingScreen(state, actions, paired)
 }
 
 @Composable
 internal fun PairingScreen(
     state: PairingState,
     actions: PairingActions,
+    paired: @Composable (footer: @Composable () -> Unit) -> Unit = { footer -> Page(footer) },
 ) {
     when (state) {
         PairingState.Loading -> {
@@ -89,7 +93,7 @@ internal fun PairingScreen(
         }
 
         is PairingState.Paired -> {
-            Page { PairedStep(state, actions) }
+            paired { Column { PairedStep(state, actions) } }
         }
     }
 }

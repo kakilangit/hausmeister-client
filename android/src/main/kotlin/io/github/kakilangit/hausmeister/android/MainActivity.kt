@@ -11,10 +11,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import io.github.kakilangit.hausmeister.android.items.MachineScreens
 import io.github.kakilangit.hausmeister.android.keep.deviceKeyStore
 import io.github.kakilangit.hausmeister.android.keep.secretStore
 import io.github.kakilangit.hausmeister.android.net.AndroidTransport
@@ -28,7 +31,15 @@ public class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { HausmeisterTheme { PairingRoute(pairing) } }
+        setContent {
+            HausmeisterTheme {
+                PairingRoute(pairing) { footer ->
+                    val machine = pairing.machine ?: return@PairingRoute EmptyScreen()
+                    val owner = LocalViewModelStoreOwner provides machine
+                    CompositionLocalProvider(owner) { MachineScreens(machine.api, footer) }
+                }
+            }
+        }
     }
 }
 

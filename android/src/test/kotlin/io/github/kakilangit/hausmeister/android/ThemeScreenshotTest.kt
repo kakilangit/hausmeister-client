@@ -1,8 +1,5 @@
 package io.github.kakilangit.hausmeister.android
 
-import android.graphics.BitmapFactory
-import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.kakilangit.hausmeister.android.ui.theme.HausmeisterTheme
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -16,19 +13,18 @@ import org.robolectric.annotation.GraphicsMode
 public class ThemeScreenshotTest {
     @Test
     public fun theEmptyScreenIsDrawnOnTheLightBackground() {
-        assertEquals(0xFFFAF6EF.toInt(), render("build/screenshots/empty-light.png"))
+        assertEquals(0xFFFAF6EF.toInt(), render("empty-light"))
     }
 
     @Test
     @Config(qualifiers = "+night")
     public fun theEmptyScreenFollowsTheSystemIntoTheDarkBackground() {
-        assertEquals(0xFF1C1916.toInt(), render("build/screenshots/empty-dark.png"))
+        assertEquals(0xFF1C1916.toInt(), render("empty-dark"))
     }
 
     /** Writes the picture and returns the colour in its middle. */
-    private fun render(path: String): Int {
-        captureRoboImage(path) { HausmeisterTheme { EmptyScreen() } }
-        val picture = BitmapFactory.decodeFile(path)
+    private fun render(name: String): Int {
+        val picture = capture(name) { EmptyScreen() }
         return picture.getPixel(picture.width / 2, picture.height / 2)
     }
 }
