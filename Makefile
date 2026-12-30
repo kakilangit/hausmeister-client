@@ -3,7 +3,7 @@
 export ANDROID_HOME ?= $(firstword $(wildcard $(shell brew --prefix 2>/dev/null)/share/android-commandlinetools $(HOME)/Library/Android/sdk))
 GRADLE := ./gradlew --console=plain
 
-.PHONY: help fmt lint test build stamp stamp-check ci
+.PHONY: help fmt lint test screenshots build stamp stamp-check ci
 
 help: ## Show the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -19,6 +19,12 @@ test: ## Run the tests
 	sh scripts/stamp_test.sh
 	$(GRADLE) :core:jvmTest :build-logic:test :android:testDebugUnitTest
 
+# The tests draw the pictures. HAUSMEISTER_EVIDENCE, when set, is a folder that gets a copy.
+screenshots: ## Render the screens to android/build/screenshots
+	$(GRADLE) :android:testDebugUnitTest
+	ls android/build/screenshots/*.png
+	@if [ -n "$$HAUSMEISTER_EVIDENCE" ]; then mkdir -p "$$HAUSMEISTER_EVIDENCE" && cp android/build/screenshots/*.png "$$HAUSMEISTER_EVIDENCE/"; fi
+
 build: ## Build the debug app
 	$(GRADLE) :android:assembleDebug
 
@@ -28,4 +34,4 @@ stamp: ## Write each client's core.stamp
 stamp-check: ## Fail if a stamp is stale
 	sh scripts/stamp.sh --check
 
-ci: stamp-check lint test build ## All of the above
+ci: stamp-check lint test screenshots build ## All of the above
