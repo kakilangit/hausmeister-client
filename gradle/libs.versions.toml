@@ -2,6 +2,8 @@
 [versions]
 kotlin = "2.5.0"
 serialization = "1.13.0"
+# The call deadline in common code; `test` gives the tests virtual time.
+coroutines = "1.11.0"
 ktlint = "2.0.0"
 # Newest stable; 2.x exists only as alpha.
 detekt = "1.23.8"
@@ -9,6 +11,8 @@ detekt = "1.23.8"
 okio = "3.19.0"
 
 [libraries]
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 ktlint-cli = { module = "io.github.ktlint.core:ktlint-cli", version.ref = "ktlint" }

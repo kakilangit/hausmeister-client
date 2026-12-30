@@ -26,9 +26,11 @@ kotlin {
         commonMain.dependencies {
             api(libs.kotlinx.serialization.json)
             implementation(libs.okio)
+            implementation(libs.kotlinx.coroutines.core)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }
