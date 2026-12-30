@@ -1,8 +1,6 @@
 package io.github.kakilangit.hausmeister.android.pairing
 
-import android.graphics.BitmapFactory
-import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.kakilangit.hausmeister.android.ui.theme.HausmeisterTheme
+import io.github.kakilangit.hausmeister.android.capture
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,9 +44,7 @@ public class PairingScreenshotTest {
         name: String,
         state: PairingState,
     ): Int {
-        val path = "build/screenshots/$name.png"
-        captureRoboImage(path) { HausmeisterTheme { PairingScreen(state, nothing) } }
-        val picture = BitmapFactory.decodeFile(path)
+        val picture = capture(name) { PairingScreen(state, nothing) }
         return picture.getPixel(picture.width / 2, picture.height - 1)
     }
 }

@@ -1,5 +1,9 @@
 package io.github.kakilangit.hausmeister.android.pairing
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.kakilangit.hausmeister.android.keep.DeviceKeyStore
 import io.github.kakilangit.hausmeister.android.keep.FakeSealer
 import io.github.kakilangit.hausmeister.android.keep.FakeVault
@@ -17,6 +21,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -38,6 +43,15 @@ private class FakeTransport : Transport {
         sent += request
         gate?.await()
         return reply
+    }
+}
+
+/** What a screen of the machine holds. */
+private class Held : ViewModel() {
+    var cleared = false
+
+    override fun onCleared() {
+        cleared = true
     }
 }
 
@@ -218,6 +232,20 @@ public class PairingTest {
         assertNothingIsLeft()
         assertFalse(file.exists())
         assertFalse(sealer.keyed)
+    }
+
+    @Test
+    public fun theMachineIsThereWhilePairedAndItsScreensAreDroppedWithIt() {
+        val model = model()
+        assertNull(model.machine)
+        model.pairWith()
+        val machine = checkNotNull(model.machine)
+        val held = ViewModelProvider.create(machine, viewModelFactory { initializer { Held() } })[Held::class]
+
+        model.forget()
+
+        assertNull(model.machine)
+        assertTrue(held.cleared)
     }
 
     @Test

@@ -32,4 +32,24 @@
     <string name="failure_server">The machine answered with error %1$d</string>
     <string name="failure_not_kept">The pairing could not be saved on this phone. Ask for a new code.</string>
     <string name="failure_not_forgotten">Not everything could be removed. Try again.</string>
+
+    <string name="section_needs">Needs you</string>
+    <string name="section_now">Now</string>
+    <string name="section_recent">Recent</string>
+    <string name="section_empty">Nothing</string>
+    <string name="older">%1$s older items are not shown</string>
+    <string name="stale">Could not refresh. This may be out of date.</string>
+    <string name="try_again">Try again</string>
+    <string name="open_link">Open link</string>
+    <string name="no_browser">Nothing on this phone can open the link</string>
+    <string name="no_plan">Choose a plan to read it</string>
+    <string name="age_now">just now</string>
+    <string name="age_minutes">%1$d min ago</string>
+    <string name="age_hours">%1$d h ago</string>
+    <string name="age_days">%1$d d ago</string>
+    <string name="age_unknown">age unknown</string>
+    <string name="load_token_refused">The link\'s token is not valid any more. Forget this machine and connect again.</string>
+    <string name="load_forbidden">The machine does not let this phone read this</string>
+    <string name="load_refused">The machine refused to answer</string>
+    <string name="load_unavailable">The machine cannot answer right now</string>
 </resources>

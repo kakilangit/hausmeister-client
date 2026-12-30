@@ -1,0 +1,255 @@
+package io.github.kakilangit.hausmeister.android.items
+
+import android.widget.Toast
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
+import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import io.github.kakilangit.hausmeister.android.R
+import io.github.kakilangit.hausmeister.android.ui.theme.Sizes
+import io.github.kakilangit.hausmeister.core.HausmeisterApi
+import io.github.kakilangit.hausmeister.core.Item
+import io.github.kakilangit.hausmeister.core.Items
+import io.github.kakilangit.hausmeister.core.Outcome
+import io.github.kakilangit.hausmeister.core.Plan
+import io.github.kakilangit.hausmeister.core.visible
+import java.time.Instant
+
+private data object ListKey
+
+private data class PlanKey(
+    val id: String,
+)
+
+/** The list and the plan opened from it, side by side when there is room. */
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+internal fun MachineScreens(
+    api: HausmeisterApi,
+    footer: @Composable () -> Unit,
+) {
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    val browser = LocalUriHandler.current
+    val context = LocalContext.current
+    val noBrowser = stringResource(R.string.no_browser)
+    val openUrl: (String) -> Unit = { url ->
+        try {
+            browser.openUri(url)
+        } catch (_: IllegalArgumentException) {
+            // Compose's handler rethrows ActivityNotFoundException as IllegalArgumentException.
+            Toast.makeText(context, noBrowser, Toast.LENGTH_LONG).show()
+        }
+    }
+    NavDisplay(
+        backStack = listOfNotNull(ListKey, open?.let(::PlanKey)),
+        onBack = { open = null },
+        entryDecorators =
+            listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+        sceneStrategies = listOf(rememberListDetailSceneStrategy()),
+        entryProvider =
+            entryProvider {
+                entry<ListKey>(
+                    metadata =
+                        ListDetailSceneStrategy
+                            .listPane(detailPlaceholder = {
+                                Scaffold { Muted(stringResource(R.string.no_plan), Modifier.padding(it)) }
+                            }),
+                ) {
+                    val model = viewModel { ItemsViewModel(api) }
+                    val (state, refreshing) = watch(model)
+                    ItemsScreen(state, refreshing, model::refresh, { open = it }, openUrl, footer)
+                }
+                entry<PlanKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
+                    val model = viewModel { PlanViewModel(api, key.id) }
+                    val (state, refreshing) = watch(model)
+                    PlanScreen(state, refreshing, model::refresh)
+                }
+            },
+    )
+}
+
+/** What was read, or why not, pulled down to read again. [footer] is there in every state. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun <T> ReadScreen(
+    state: ReadState<T>,
+    refreshing: Boolean,
+    refresh: () -> Unit,
+    footer: @Composable () -> Unit = {},
+    content: LazyListScope.(ReadState.Shown<T>) -> Unit,
+) {
+    Scaffold { insets ->
+        PullToRefreshBox(refreshing, refresh, Modifier.fillMaxSize().padding(insets)) {
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(Sizes.gapLarge),
+                verticalArrangement = Arrangement.spacedBy(Sizes.gapMedium),
+            ) {
+                when (state) {
+                    ReadState.Loading -> {
+                        item { LoadingIndicator() }
+                    }
+
+                    is ReadState.Failed -> {
+                        item { Failure(state.why, refresh) }
+                    }
+
+                    is ReadState.Shown -> {
+                        if (state.stale) item { Warning(stringResource(R.string.stale)) }
+                        content(state)
+                    }
+                }
+                item { footer() }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ItemsScreen(
+    state: ReadState<Items>,
+    refreshing: Boolean,
+    refresh: () -> Unit,
+    openPlan: (String) -> Unit,
+    openUrl: (String) -> Unit,
+    footer: @Composable () -> Unit = {},
+) {
+    ReadScreen(state, refreshing, refresh, footer) { shown ->
+        val items = shown.read
+        items(items.warnings) { Warning(visible(it)) }
+        val needs = R.string.section_needs to items.needs
+        listOf(needs, R.string.section_now to items.now, R.string.section_recent to items.recent)
+            .forEach { (title, section) ->
+                item { Text(stringResource(title), style = MaterialTheme.typography.titleLarge) }
+                if (section.isEmpty()) item { Muted(stringResource(R.string.section_empty)) }
+                items(section) { ItemCard(it, shown.at, openPlan, openUrl) }
+            }
+        if (items.older > 0u) item { Muted(stringResource(R.string.older, items.older.toString())) }
+    }
+}
+
+@Composable
+private fun ItemCard(
+    item: Item,
+    now: Instant,
+    openPlan: (String) -> Unit,
+    openUrl: (String) -> Unit,
+) {
+    val plan = item.plan
+    val url = item.url?.takeIf { it.startsWith("https://") }
+    val open: (() -> Unit)? = plan?.let { { openPlan(it) } } ?: url?.let { { openUrl(it) } }
+    Card(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier
+                .then(if (open == null) Modifier else Modifier.clickable(onClick = open))
+                .fillMaxWidth()
+                .heightIn(min = Sizes.rowHeight)
+                .padding(Sizes.gapLarge),
+            Arrangement.spacedBy(Sizes.gapSmall),
+        ) {
+            Muted(visible(item.what))
+            Text(visible(item.title), style = MaterialTheme.typography.titleMedium)
+            val place = listOf(item.project, item.repos.joinToString()).filter { it.isNotEmpty() }
+            Muted(visible(place.joinToString(" / ")))
+            if (item.detail.isNotEmpty()) Text(visible(item.detail))
+            item.since?.let {
+                val (words, count) = age(it, now)
+                Muted(stringResource(words, count))
+            }
+            if (plan != null && url != null) {
+                TextButton(onClick = { openUrl(url) }) { Text(stringResource(R.string.open_link)) }
+            }
+        }
+    }
+}
+
+/** A plan as plain text: what was checked, then the text, a line at a time so that a long one is cheap. */
+@Composable
+internal fun PlanScreen(
+    state: ReadState<Plan>,
+    refreshing: Boolean,
+    refresh: () -> Unit,
+) {
+    ReadScreen(state, refreshing, refresh) { shown ->
+        val plan = shown.read
+        item {
+            Column {
+                Text(visible(plan.title), style = MaterialTheme.typography.titleLarge)
+                Muted(visible(plan.project))
+            }
+        }
+        items(plan.checked.split('\n')) { Text(visible(it)) }
+        items(plan.text.split('\n')) { Text(visible(it)) }
+    }
+}
+
+@Composable
+private fun Muted(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(text, modifier, MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+private fun Warning(text: String) {
+    Text(text, color = MaterialTheme.colorScheme.error)
+}
+
+@Composable
+private fun Failure(
+    why: Outcome<*>,
+    retry: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(Sizes.gapMedium)) {
+        Warning(stringResource(wordsOf(why), (why as? Outcome.Failed)?.status ?: 0))
+        Button(onClick = retry, modifier = Modifier.fillMaxWidth().heightIn(min = Sizes.controlHeight)) {
+            Text(stringResource(R.string.try_again))
+        }
+    }
+}
+
+/** Reads when the screen comes to the front, and gives what to draw: the state, and whether it is being read. */
+@Composable
+private fun <T> watch(model: ReadViewModel<T>): Pair<ReadState<T>, Boolean> {
+    LifecycleStartEffect(model) {
+        model.refresh()
+        onStopOrDispose {}
+    }
+    return model.state.collectAsStateWithLifecycle().value to model.refreshing.collectAsStateWithLifecycle().value
+}

@@ -1,6 +1,8 @@
 package io.github.kakilangit.hausmeister.android.pairing
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewModelScope
 import io.github.kakilangit.hausmeister.android.keep.DeviceKeyStore
 import io.github.kakilangit.hausmeister.android.keep.Kept
@@ -38,11 +40,15 @@ internal class PairingViewModel(
     private var link: Link? = null
     private var code = ""
 
+    /** Set while the state is [PairingState.Paired]. */
+    var machine: Machine? = null
+        private set
+
     init {
         viewModelScope.launch {
             current.value =
                 when (val kept = withContext(blocking) { secrets.read() }) {
-                    is Kept.Found -> PairingState.Paired(kept.pairing.name)
+                    is Kept.Found -> PairingState.Paired(kept.pairing.name).also { use(kept.pairing.link) }
                     Kept.Empty -> PairingState.NeedsLink()
                     Kept.Unreadable -> PairingState.NeedsLink(PairingFailure.Unreadable)
                 }
@@ -93,11 +99,22 @@ internal class PairingViewModel(
             link = null
             current.value =
                 if (gone) {
+                    use(null)
                     PairingState.NeedsLink()
                 } else {
                     paired.copy(failure = PairingFailure.NotForgotten)
                 }
         }
+    }
+
+    override fun onCleared() {
+        use(null)
+    }
+
+    /** Drops what the last machine's screens held, and takes the one behind [link]. */
+    private fun use(link: Link?) {
+        machine?.viewModelStore?.clear()
+        machine = link?.let { Machine(HausmeisterApi(it, transport)) }
     }
 
     private suspend fun pairWith(
@@ -142,6 +159,13 @@ internal class PairingViewModel(
         paired: Paired,
     ): PairingState {
         val kept = withContext(blocking) { secrets.keep(Pairing(to, paired.device, paired.name)) }
+        if (kept) use(to)
         return if (kept) PairingState.Paired(paired.name) else PairingState.NeedsCode(PairingFailure.NotKept)
     }
 }
+
+/** The paired machine and what its screens hold, dropped with it so that the next one shows none of it. */
+internal class Machine(
+    val api: HausmeisterApi,
+    override val viewModelStore: ViewModelStore = ViewModelStore(),
+) : ViewModelStoreOwner
