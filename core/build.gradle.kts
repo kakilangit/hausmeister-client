@@ -25,6 +25,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(libs.kotlinx.serialization.json)
+            implementation(libs.okio)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
@@ -49,4 +50,7 @@ tasks.named<Test>("jvmTest") {
     val schema = rootProject.file("contract/openapi.json")
     inputs.file(schema).withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty("contract.schema", schema.path)
+    val vectors = rootProject.file("contract/vectors.json")
+    inputs.file(vectors).withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("contract.vectors", vectors.path)
 }
