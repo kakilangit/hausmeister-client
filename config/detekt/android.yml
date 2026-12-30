@@ -1,0 +1,10 @@
+# Laid over detekt.yml for the app under android/ only.
+naming:
+  FunctionNaming:
+    # A composable is named like the thing it draws.
+    ignoreAnnotated: ['Composable']
+
+style:
+  ForbiddenImport:
+    # The list in detekt.yml is what core must not use; an Android app uses all of it.
+    active: false

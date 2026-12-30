@@ -7,6 +7,7 @@ it: what a client relies on is the contract in [`contract/`](contract/README.md)
 |---|---|
 | `contract/` | the client interface, version 1, copied from one hausmeister commit (`SOURCE`) |
 | `core/` | Kotlin Multiplatform: the types of the contract, for Android now and iOS later |
-| `android/` | the Android app, not written yet |
+| `android/` | the Android app: so far one empty screen |
 
-`make ci` is what CI runs. It needs a JDK 21 and no Android SDK.
+`make ci` is what CI runs. It needs a JDK 21 and an Android SDK with `platforms;android-37.2`, found through
+`ANDROID_HOME` or in the usual places.

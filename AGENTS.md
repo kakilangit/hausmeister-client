@@ -34,7 +34,7 @@ file, commit message or pull request.
 
 - `commonMain` uses no `java.*` and no `android.*`, so iOS can use it. [CI: compiled for a
   platform without Java]
-- `explicitApi()`, warnings are errors, ktlint and detekt with type resolution. [CI]
+- `explicitApi()`, warnings are errors, ktlint and detekt (with type resolution in `core/`). [CI]
 - No `!!` [CI], no unchecked cast, no `lateinit`, `error()`, `require` or `throw` on a path working
   code can reach. Failures are sealed results; no exception crosses a port.
 - A `when` over a sealed type or enum lists every case, without `else`. [CI]
@@ -52,4 +52,7 @@ file, commit message or pull request.
 
 ## Commands
 
-`make help` lists them: `fmt`, `lint`, `test`, `stamp`, `ci`. They need a JDK 21.
+`make help` lists them: `fmt`, `lint`, `test`, `build`, `stamp`, `ci`. They need a JDK 21 and an Android SDK.
+
+Android lint runs with warnings as errors. detekt reads the Android sources without type resolution, with
+`config/detekt/android.yml` laid over the shared rules.
