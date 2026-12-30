@@ -41,9 +41,13 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.kakilangit.hausmeister.android.R
+import io.github.kakilangit.hausmeister.android.sign.SignPanel
+import io.github.kakilangit.hausmeister.android.sign.SignViewModel
+import io.github.kakilangit.hausmeister.android.sign.Signing
 import io.github.kakilangit.hausmeister.android.ui.theme.Sizes
 import io.github.kakilangit.hausmeister.core.HausmeisterApi
 import io.github.kakilangit.hausmeister.core.Item
+import io.github.kakilangit.hausmeister.core.ItemKind
 import io.github.kakilangit.hausmeister.core.Items
 import io.github.kakilangit.hausmeister.core.Outcome
 import io.github.kakilangit.hausmeister.core.Plan
@@ -52,8 +56,10 @@ import java.time.Instant
 
 private data object ListKey
 
+/** [review] when the plan was opened from an item that asks for its review: only then can it be answered. */
 private data class PlanKey(
     val id: String,
+    val review: Boolean,
 )
 
 /** The list and the plan opened from it, side by side when there is room. */
@@ -61,9 +67,15 @@ private data class PlanKey(
 @Composable
 internal fun MachineScreens(
     api: HausmeisterApi,
+    signing: Signing,
     footer: @Composable () -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }
+    var review by rememberSaveable { mutableStateOf(false) }
+    val openPlan: (Item) -> Unit = { item ->
+        open = item.plan
+        review = item.kind == ItemKind.ReviewPlan
+    }
     val browser = LocalUriHandler.current
     val context = LocalContext.current
     val noBrowser = stringResource(R.string.no_browser)
@@ -76,7 +88,7 @@ internal fun MachineScreens(
         }
     }
     NavDisplay(
-        backStack = listOfNotNull(ListKey, open?.let(::PlanKey)),
+        backStack = listOfNotNull(ListKey, open?.let { PlanKey(it, review) }),
         onBack = { open = null },
         entryDecorators =
             listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
@@ -92,12 +104,15 @@ internal fun MachineScreens(
                 ) {
                     val model = viewModel { ItemsViewModel(api) }
                     val (state, refreshing) = watch(model)
-                    ItemsScreen(state, refreshing, model::refresh, { open = it }, openUrl, footer)
+                    ItemsScreen(state, refreshing, model::refresh, openPlan, openUrl, footer)
                 }
                 entry<PlanKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
                     val model = viewModel { PlanViewModel(api, key.id) }
                     val (state, refreshing) = watch(model)
-                    PlanScreen(state, refreshing, model::refresh)
+                    val signer = if (key.review) viewModel { SignViewModel(signing, model::refresh) } else null
+                    PlanScreen(state, refreshing, model::refresh) { plan ->
+                        signer?.let { SignPanel(plan, it.state.collectAsStateWithLifecycle().value, it) }
+                    }
                 }
             },
     )
@@ -145,7 +160,7 @@ internal fun ItemsScreen(
     state: ReadState<Items>,
     refreshing: Boolean,
     refresh: () -> Unit,
-    openPlan: (String) -> Unit,
+    openPlan: (Item) -> Unit,
     openUrl: (String) -> Unit,
     footer: @Composable () -> Unit = {},
 ) {
@@ -167,12 +182,12 @@ internal fun ItemsScreen(
 private fun ItemCard(
     item: Item,
     now: Instant,
-    openPlan: (String) -> Unit,
+    openPlan: (Item) -> Unit,
     openUrl: (String) -> Unit,
 ) {
     val plan = item.plan
     val url = item.url?.takeIf { it.startsWith("https://") }
-    val open: (() -> Unit)? = plan?.let { { openPlan(it) } } ?: url?.let { { openUrl(it) } }
+    val open: (() -> Unit)? = plan?.let { { openPlan(item) } } ?: url?.let { { openUrl(it) } }
     Card(Modifier.fillMaxWidth()) {
         Column(
             Modifier
@@ -204,6 +219,7 @@ internal fun PlanScreen(
     state: ReadState<Plan>,
     refreshing: Boolean,
     refresh: () -> Unit,
+    answer: @Composable (Plan) -> Unit = {},
 ) {
     ReadScreen(state, refreshing, refresh) { shown ->
         val plan = shown.read
@@ -215,6 +231,7 @@ internal fun PlanScreen(
         }
         items(plan.checked.split('\n')) { Text(visible(it)) }
         items(plan.text.split('\n')) { Text(visible(it)) }
+        item { answer(plan) }
     }
 }
 

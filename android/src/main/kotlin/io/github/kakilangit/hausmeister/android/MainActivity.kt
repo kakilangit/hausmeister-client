@@ -23,10 +23,15 @@ import io.github.kakilangit.hausmeister.android.keep.secretStore
 import io.github.kakilangit.hausmeister.android.net.AndroidTransport
 import io.github.kakilangit.hausmeister.android.pairing.PairingRoute
 import io.github.kakilangit.hausmeister.android.pairing.PairingViewModel
+import io.github.kakilangit.hausmeister.android.sign.PromptSigner
+import io.github.kakilangit.hausmeister.android.sign.Signing
 import io.github.kakilangit.hausmeister.android.ui.theme.HausmeisterTheme
 
 public class MainActivity : ComponentActivity() {
     private val pairing: PairingViewModel by viewModels { pairingFactory(applicationContext) }
+
+    // The application's context, because a view model may hold this longer than the activity lives.
+    private val signer by lazy { PromptSigner(deviceKeyStore(applicationContext), applicationContext) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,7 +41,8 @@ public class MainActivity : ComponentActivity() {
                 PairingRoute(pairing) { footer ->
                     val machine = pairing.machine ?: return@PairingRoute EmptyScreen()
                     val owner = LocalViewModelStoreOwner provides machine
-                    CompositionLocalProvider(owner) { MachineScreens(machine.api, footer) }
+                    val signing = Signing(machine.link, machine.transport, machine.device, signer)
+                    CompositionLocalProvider(owner) { MachineScreens(machine.api, signing, footer) }
                 }
             }
         }

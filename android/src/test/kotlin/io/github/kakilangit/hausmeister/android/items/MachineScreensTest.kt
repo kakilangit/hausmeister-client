@@ -9,7 +9,10 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import io.github.kakilangit.hausmeister.android.sign.Signed
+import io.github.kakilangit.hausmeister.android.sign.Signing
 import io.github.kakilangit.hausmeister.android.ui.theme.HausmeisterTheme
+import io.github.kakilangit.hausmeister.core.Link
 import io.github.kakilangit.hausmeister.core.Reply
 import io.github.kakilangit.hausmeister.core.Request
 import io.github.kakilangit.hausmeister.core.Transport
@@ -28,6 +31,12 @@ import org.robolectric.shadows.ShadowToast
 private const val TITLE = "Water the plants"
 private const val BODY = "No plant is dry."
 private const val WAIT_MILLIS = 5_000L
+
+/** No test here signs anything. */
+private fun signing(transport: Transport): Signing {
+    val link = checkNotNull(Link.parse("https://machine.example/#s3cret"))
+    return Signing(link, transport, "d1") { Signed.Cancelled }
+}
 
 private class Dashboard(
     private val url: String? = null,
@@ -51,7 +60,7 @@ public class MachineScreensTest {
         shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         controller.get().setContent {
-            HausmeisterTheme { MachineScreens(api(dashboard)) {} }
+            HausmeisterTheme { MachineScreens(api(dashboard), signing(dashboard)) {} }
         }
         waitFor(TITLE)
         return controller

@@ -89,7 +89,7 @@ public class ItemsTest {
     ) {
         val read = Items(1u, needs.toList(), emptyList(), emptyList(), older, warnings)
         val state = ReadState.Shown(read, NOW)
-        show { ItemsScreen(state, false, {}, { opened += it }, { opened += it }) }
+        show { ItemsScreen(state, false, {}, { opened += it.plan.orEmpty() }, { opened += it }) }
     }
 
     private fun assertShown(
@@ -243,7 +243,7 @@ public class ItemsTest {
     @Test
     public fun aPlanIsShownCheckedThenTextWithHiddenCharactersEscaped() {
         val state: ReadState<Plan> = plan().read(planAnswer("# One\nt$HOSTILE", checked = "c$HOSTILE", title = HOSTILE))
-        show { PlanScreen(state, false) {} }
+        show { PlanScreen(state, false, {}) }
 
         assertEquals("https://machine.example/api/v1/plans/p1", transport.sent.single().url)
         val tops =

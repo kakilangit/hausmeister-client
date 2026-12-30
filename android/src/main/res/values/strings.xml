@@ -52,4 +52,21 @@
     <string name="load_forbidden">The machine does not let this phone read this</string>
     <string name="load_refused">The machine refused to answer</string>
     <string name="load_unavailable">The machine cannot answer right now</string>
+
+    <string name="sign_approve">Approve “%1$s”</string>
+    <string name="sign_changes">Ask for changes to “%1$s”</string>
+    <string name="sign_confirm">Approve “%1$s” as shown above?</string>
+    <string name="sign_confirm_yes">Yes, approve</string>
+    <string name="sign_text_label">What to change in “%1$s”</string>
+    <string name="sign_send">Send changes</string>
+    <string name="sign_back">Back</string>
+    <string name="sign_unlock">Unlock to sign</string>
+    <string name="sign_changed">The plan changed or was refused.</string>
+    <string name="sign_refused">Refused. Try again; if it repeats, pair again.</string>
+    <string name="sign_busy">The machine cannot answer now. Try again.</string>
+    <string name="sign_failed">Failed (%1$d): %2$s</string>
+    <string name="sign_unsure">It may or may not have happened. Look at the list before trying again.</string>
+    <string name="sign_not_sent">Cannot reach the machine. Nothing was sent.</string>
+    <string name="sign_cancelled">Not unlocked. Nothing was sent.</string>
+    <string name="sign_no_key">This phone has no signing key any more. Forget this machine and pair again.</string>
 </resources>

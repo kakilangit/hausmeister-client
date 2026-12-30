@@ -93,13 +93,13 @@ public class ItemsScreenshotTest {
 
     @Test
     public fun aPlanInLight() {
-        assertEquals(LIGHT, render("plan-light") { PlanScreen(plan, false) {} })
+        assertEquals(LIGHT, render("plan-light") { PlanScreen(plan, false, {}) })
     }
 
     @Test
     @Config(qualifiers = "+night")
     public fun aPlanInDark() {
-        assertEquals(DARK, render("plan-dark") { PlanScreen(plan, false) {} })
+        assertEquals(DARK, render("plan-dark") { PlanScreen(plan, false, {}) })
     }
 
     /** Writes the picture and returns the colour at its bottom, under everything. */
