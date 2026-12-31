@@ -15,6 +15,13 @@ val release: AppVersion.Read =
         is AppVersion.Refused -> throw GradleException("android/version.txt: ${read.reason}")
     }
 
+// The release key, from the environment only. `make apk` refuses a key named in part; here anything short
+// of all four leaves the release unsigned, never signed with the debug key.
+val signingValues: List<String> =
+    listOf("KEYSTORE", "KEY_ALIAS", "STORE_PASSWORD", "KEY_PASSWORD").mapNotNull { name ->
+        providers.environmentVariable("HAUSMEISTER_ANDROID_$name").orNull?.takeIf { it.isNotEmpty() }
+    }
+
 android {
     namespace = "io.github.kakilangit.hausmeister.android"
     compileSdk {
@@ -31,6 +38,29 @@ android {
         // AGP refuses 0, which 0.0.0 gives before the first release: the code is then left unset.
         if (release.code > 0) versionCode = release.code
         versionName = release.name
+    }
+
+    val releaseKey =
+        if (signingValues.size == 4) {
+            val (keystore, alias, store, key) = signingValues
+            signingConfigs.create("release") {
+                // A relative path starts at the repository, where `make` runs.
+                storeFile = rootProject.file(keystore)
+                keyAlias = alias
+                storePassword = store
+                keyPassword = key
+            }
+        } else {
+            null
+        }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = releaseKey
+        }
     }
 
     buildFeatures {
