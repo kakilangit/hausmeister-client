@@ -3,7 +3,7 @@
 export ANDROID_HOME ?= $(firstword $(wildcard $(shell brew --prefix 2>/dev/null)/share/android-commandlinetools $(HOME)/Library/Android/sdk))
 GRADLE := ./gradlew --console=plain
 
-.PHONY: help fmt lint test screenshots build stamp stamp-check ci
+.PHONY: help fmt lint test screenshots build apk stamp stamp-check ci
 
 help: ## Show the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -27,6 +27,10 @@ screenshots: ## Render the screens to android/build/screenshots
 
 build: ## Build the debug app
 	$(GRADLE) :android:assembleDebug
+
+# Signed with the key in HAUSMEISTER_ANDROID_{KEYSTORE,KEY_ALIAS,STORE_PASSWORD,KEY_PASSWORD}; see android/README.md.
+apk: ## Build the minified release APK
+	sh scripts/apk.sh
 
 stamp: ## Write each client's core.stamp
 	sh scripts/stamp.sh

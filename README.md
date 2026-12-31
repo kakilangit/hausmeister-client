@@ -12,6 +12,9 @@ it: what a client relies on is the contract in [`contract/`](contract/README.md)
 `make ci` is what CI runs. It needs a JDK 21 and an Android SDK with `platforms;android-37.2`, found through
 `ANDROID_HOME` or in the usual places.
 
+`make apk` builds the minified release APK, signed with a key named in the environment
+([`android/README.md`](android/README.md)).
+
 `make screenshots`, part of `make ci`, draws each screen in light and dark on the JVM (Roborazzi on Robolectric, at
 API 37, no emulator) into `android/build/screenshots/<screen>-<light|dark>.png`. With `HAUSMEISTER_EVIDENCE` set to a
 folder, the pictures are copied there.

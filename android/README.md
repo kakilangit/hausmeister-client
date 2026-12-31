@@ -21,6 +21,13 @@ Keystore does not run on the JVM, so what calls it (`AndroidKeys.kt`) is proven 
 
 `make build` writes the debug app to `build/outputs/apk/debug/`.
 
+`make apk` writes the release app, minified and shrunk by R8, to `build/outputs/apk/release/`. It publishes nothing. The
+key is named in `HAUSMEISTER_ANDROID_KEYSTORE` (a path, relative to the repository), `HAUSMEISTER_ANDROID_KEY_ALIAS`,
+`HAUSMEISTER_ANDROID_STORE_PASSWORD` and `HAUSMEISTER_ANDROID_KEY_PASSWORD`. With all four set the APK is signed,
+verified with `apksigner`, and its path and certificate digest are printed; with none it is unsigned and said to be so;
+with some it fails and names what is missing. `sh scripts/apk_test.sh` proves this with a throwaway key. Unit tests do not
+run through R8: serialization in the minified app is proven on a phone before the first release.
+
 `version.txt` and `CHANGELOG.md` are written by release-please. `versionName` is that version and `versionCode` is
 `major*1000000 + minor*1000 + patch`, unset while the version is `0.0.0`. `core.stamp` is written by `make stamp`:
 it changes whenever `core/`, `contract/` or the version catalogue does, so a shared change is released here.
