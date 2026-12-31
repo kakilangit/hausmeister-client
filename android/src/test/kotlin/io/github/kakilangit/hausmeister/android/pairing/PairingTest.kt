@@ -77,7 +77,9 @@ public class PairingTest {
         Dispatchers.resetMain()
     }
 
-    private fun model() = PairingViewModel(secrets, DeviceKeyStore(vault), transport, dispatcher)
+    private val watched = mutableListOf<Boolean>()
+
+    private fun model() = PairingViewModel(secrets, DeviceKeyStore(vault), transport, dispatcher) { watched += it }
 
     private fun PairingViewModel.pairWith(
         code: String = "ABCD-EFGH",
@@ -246,6 +248,15 @@ public class PairingTest {
 
         assertNull(model.machine)
         assertTrue(held.cleared)
+    }
+
+    @Test
+    public fun theCheckIsWatchedOnlyWhilePaired() {
+        val model = model()
+        model.pairWith()
+        model.forget()
+
+        assertEquals(listOf(false, true, false), watched)
     }
 
     @Test

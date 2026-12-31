@@ -25,6 +25,7 @@ import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,6 +42,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.kakilangit.hausmeister.android.R
+import io.github.kakilangit.hausmeister.android.notify.Tap
 import io.github.kakilangit.hausmeister.android.sign.SignPanel
 import io.github.kakilangit.hausmeister.android.sign.SignViewModel
 import io.github.kakilangit.hausmeister.android.sign.Signing
@@ -62,12 +64,20 @@ private data class PlanKey(
     val review: Boolean,
 )
 
+/** What notifications bring to the screens: [silent] when none would be shown, and a [tapped] one. */
+internal class Notices(
+    val silent: Boolean = false,
+    val tapped: Tap? = null,
+    val taken: () -> Unit = {},
+)
+
 /** The list and the plan opened from it, side by side when there is room. */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 internal fun MachineScreens(
     api: HausmeisterApi,
     signing: Signing,
+    notices: Notices = Notices(),
     footer: @Composable () -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }
@@ -75,6 +85,13 @@ internal fun MachineScreens(
     val openPlan: (Item) -> Unit = { item ->
         open = item.plan
         review = item.kind == ItemKind.ReviewPlan
+    }
+    LaunchedEffect(notices.tapped) {
+        notices.tapped?.let {
+            open = it.plan
+            review = it.review
+            notices.taken()
+        }
     }
     val browser = LocalUriHandler.current
     val context = LocalContext.current
@@ -104,7 +121,7 @@ internal fun MachineScreens(
                 ) {
                     val model = viewModel { ItemsViewModel(api) }
                     val (state, refreshing) = watch(model)
-                    ItemsScreen(state, refreshing, model::refresh, openPlan, openUrl, footer)
+                    ItemsScreen(state, refreshing, model::refresh, openPlan, openUrl, notices.silent, footer)
                 }
                 entry<PlanKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
                     val model = viewModel { PlanViewModel(api, key.id) }
@@ -162,10 +179,12 @@ internal fun ItemsScreen(
     refresh: () -> Unit,
     openPlan: (Item) -> Unit,
     openUrl: (String) -> Unit,
+    silent: Boolean = false,
     footer: @Composable () -> Unit = {},
 ) {
     ReadScreen(state, refreshing, refresh, footer) { shown ->
         val items = shown.read
+        if (silent) item { Warning(stringResource(R.string.notify_off)) }
         items(items.warnings) { Warning(visible(it)) }
         val needs = R.string.section_needs to items.needs
         listOf(needs, R.string.section_now to items.now, R.string.section_recent to items.recent)

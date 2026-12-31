@@ -8,6 +8,9 @@
     <!-- The owner unlocks the signing key for each command. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
+    <!-- Tells the owner that something newly needs them. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -18,7 +21,8 @@
         android:theme="@style/Theme.Hausmeister">
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

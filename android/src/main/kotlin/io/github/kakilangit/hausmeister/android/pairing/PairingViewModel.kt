@@ -32,6 +32,8 @@ internal class PairingViewModel(
     private val keys: DeviceKeyStore,
     private val transport: Transport,
     private val blocking: CoroutineDispatcher = Dispatchers.IO,
+    /** Told whether there is a machine to check, once it is known and at each change. */
+    private val watch: (Boolean) -> Unit = {},
 ) : ViewModel() {
     private val current = MutableStateFlow<PairingState>(PairingState.Loading)
     val state: StateFlow<PairingState> = current.asStateFlow()
@@ -52,6 +54,7 @@ internal class PairingViewModel(
                     Kept.Empty -> PairingState.NeedsLink()
                     Kept.Unreadable -> PairingState.NeedsLink(PairingFailure.Unreadable)
                 }
+            watch(machine != null)
         }
     }
 
@@ -100,6 +103,7 @@ internal class PairingViewModel(
             current.value =
                 if (gone) {
                     use(null)
+                    watch(false)
                     PairingState.NeedsLink()
                 } else {
                     paired.copy(failure = PairingFailure.NotForgotten)
@@ -160,7 +164,10 @@ internal class PairingViewModel(
     ): PairingState {
         val pairing = Pairing(to, paired.device, paired.name)
         val kept = withContext(blocking) { secrets.keep(pairing) }
-        if (kept) use(pairing)
+        if (kept) {
+            use(pairing)
+            watch(true)
+        }
         return if (kept) PairingState.Paired(paired.name) else PairingState.NeedsCode(PairingFailure.NotKept)
     }
 }

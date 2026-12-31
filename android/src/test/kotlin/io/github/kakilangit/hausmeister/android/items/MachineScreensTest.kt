@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import io.github.kakilangit.hausmeister.android.notify.Tap
 import io.github.kakilangit.hausmeister.android.sign.Signed
 import io.github.kakilangit.hausmeister.android.sign.Signing
 import io.github.kakilangit.hausmeister.android.ui.theme.HausmeisterTheme
@@ -83,6 +84,22 @@ public class MachineScreensTest {
 
             waitFor("Needs you")
             compose.onNodeWithText(BODY).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    public fun aTappedNotificationOpensItsPlan() {
+        val app = RuntimeEnvironment.getApplication()
+        shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
+        var taken = false
+        Robolectric.buildActivity(ComponentActivity::class.java).use { controller ->
+            val notices = Notices(tapped = Tap("p1", review = false)) { taken = true }
+            controller.setup().get().setContent {
+                HausmeisterTheme { MachineScreens(api(Dashboard()), signing(Dashboard()), notices) {} }
+            }
+
+            waitFor(BODY)
+            assertEquals(true, taken)
         }
     }
 
