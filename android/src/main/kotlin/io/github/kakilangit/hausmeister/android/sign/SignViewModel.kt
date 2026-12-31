@@ -27,6 +27,7 @@ private const val OK = 200
 private const val UNAUTHORIZED = 401
 private const val FORBIDDEN = 403
 private const val CONFLICT = 409
+private const val GONE = 410
 private const val UNAVAILABLE = 503
 private const val GATEWAY_TIMEOUT = 504
 
@@ -163,6 +164,7 @@ private fun refusal(
         CONFLICT -> Verdict(R.string.sign_changed)
         UNAUTHORIZED -> Verdict(R.string.failure_token_refused)
         FORBIDDEN -> Verdict(R.string.sign_refused)
+        GONE -> Verdict(R.string.sign_gone)
         UNAVAILABLE -> Verdict(R.string.sign_busy)
         null, GATEWAY_TIMEOUT -> Verdict(lost)
         else -> Verdict(R.string.sign_failed, visible((outcome as? Outcome.Failed)?.said.orEmpty()), status)

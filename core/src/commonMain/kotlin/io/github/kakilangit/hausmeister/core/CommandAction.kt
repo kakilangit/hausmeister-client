@@ -13,6 +13,18 @@ public enum class CommandAction {
     @SerialName("changes")
     Changes,
 
+    @SerialName("deny")
+    Deny,
+
     @SerialName("idea")
     Idea,
+
+    @SerialName("first")
+    First,
+
+    @SerialName("hold")
+    Hold,
+
+    @SerialName("release")
+    Release,
 }

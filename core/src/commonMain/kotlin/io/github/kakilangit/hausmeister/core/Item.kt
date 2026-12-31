@@ -20,4 +20,6 @@ public data class Item(
     val url: String? = null,
     /** The plan's repositories; absent when there are none. */
     val repos: List<String> = emptyList(),
+    /** The release lines a release pull request releases. Raw: pass each through [visible] before showing it. */
+    val lines: List<String> = emptyList(),
 )
