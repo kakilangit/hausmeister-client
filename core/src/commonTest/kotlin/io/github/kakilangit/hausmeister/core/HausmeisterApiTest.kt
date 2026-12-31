@@ -52,6 +52,18 @@ class HausmeisterApiTest {
         }
 
     @Test
+    fun theCallCarriesThePin() =
+        runTest {
+            val pin = "ab".repeat(32)
+            val link = assertNotNull(Link.parse("https://machine.example/#$TOKEN~$pin"))
+            val fake = answered(200)
+            val api = HausmeisterApi(link, fake)
+            api.items()
+            api.pair("code", "key")
+            assertEquals(listOf<String?>(pin, pin), fake.sent.map { it.pin })
+        }
+
+    @Test
     fun itemsAndAPlanAreReadFromTheirRoutes() =
         runTest {
             val empty = """{"version":1,"needs":[],"now":[],"recent":[],"older":2,"warnings":["w"]}"""

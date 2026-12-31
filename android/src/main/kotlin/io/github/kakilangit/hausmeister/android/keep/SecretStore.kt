@@ -91,7 +91,7 @@ internal class SecretStore(
 private fun encode(pairing: Pairing): ByteArray {
     val fields =
         mapOf(
-            "link" to "${pairing.link.base}/#${pairing.link.token}",
+            "link" to pairing.link.address(),
             "device" to pairing.device,
             "name" to pairing.name,
         )

@@ -10,6 +10,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
@@ -18,7 +21,13 @@ import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URI
+import java.security.MessageDigest
+import java.security.cert.Certificate
+import java.security.cert.CertificateException
+import java.security.cert.CertificateFactory
+import java.security.cert.X509Certificate
 import java.util.concurrent.Executor
+import javax.net.ssl.HttpsURLConnection
 
 private const val URL = "https://machine.example/api/v1/command"
 
@@ -58,6 +67,32 @@ private class FakeConnection(
 
     override fun usingProxy() = false
 }
+
+private class FakeHttpsConnection : HttpsURLConnection(URI(URL).toURL()) {
+    override fun getResponseCode(): Int = 200
+
+    override fun getInputStream(): InputStream = ByteArrayInputStream("{}".toByteArray())
+
+    override fun getCipherSuite(): String = "none"
+
+    override fun getLocalCertificates(): Array<Certificate> = emptyArray()
+
+    override fun getServerCertificates(): Array<Certificate> = emptyArray()
+
+    override fun connect() = Unit
+
+    override fun disconnect() = Unit
+
+    override fun usingProxy() = false
+}
+
+private fun certificate(name: String): X509Certificate =
+    checkNotNull(TransportTest::class.java.getResourceAsStream("/$name.crt")).use {
+        CertificateFactory.getInstance("X.509").generateCertificate(it) as X509Certificate
+    }
+
+private fun digest(certificate: X509Certificate): String =
+    MessageDigest.getInstance("SHA-256").digest(certificate.encoded).joinToString("") { "%02x".format(it) }
 
 public class TransportTest {
     private val now = Executor { it.run() }
@@ -130,6 +165,57 @@ public class TransportTest {
     public fun aFailedConnectionIsUnreachable() {
         assertEquals(Reply.Unreachable, send(FakeConnection(failure = IOException("reset"))))
         assertEquals(Reply.Unreachable, send(FakeConnection(status = -1)))
+    }
+
+    @Test
+    public fun trustsOnlyThePinnedCertificate() {
+        val pinned = certificate("pinned")
+        val other = certificate("other")
+        val trust = PinnedTrust(digest(pinned))
+
+        trust.checkServerTrusted(arrayOf(pinned), "ECDHE_ECDSA")
+        // Only the leaf counts: the pinned one further up a chain is not enough.
+        listOf(arrayOf(other), arrayOf(other, pinned), emptyArray()).forEach { chain ->
+            assertThrows(CertificateException::class.java) { trust.checkServerTrusted(chain, "ECDHE_ECDSA") }
+        }
+        assertThrows(CertificateException::class.java) { trust.checkClientTrusted(arrayOf(pinned), "EC") }
+    }
+
+    @Test
+    public fun aPinnedRequestReplacesTheFactoryAndNotTheHostnameVerifier() {
+        val connection = FakeHttpsConnection()
+        val factory = connection.sslSocketFactory
+        val verifier = connection.hostnameVerifier
+        val request = Request(Method.Get, URL, emptyMap(), pin = "ab".repeat(32))
+
+        val reply = runBlocking { AndroidTransport({ connection }, now).send(request) }
+
+        assertEquals(Reply.Answered(200, "{}"), reply)
+        assertNotSame(factory, connection.sslSocketFactory)
+        assertSame(verifier, connection.hostnameVerifier)
+    }
+
+    @Test
+    public fun unpinnedKeepsTheSystemsTrust() {
+        val connection = FakeHttpsConnection()
+        val factory = connection.sslSocketFactory
+        val verifier = connection.hostnameVerifier
+
+        val reply = runBlocking { AndroidTransport({ connection }, now).send(Request(Method.Get, URL, emptyMap())) }
+
+        assertEquals(Reply.Answered(200, "{}"), reply)
+        assertSame(factory, connection.sslSocketFactory)
+        assertSame(verifier, connection.hostnameVerifier)
+    }
+
+    @Test
+    public fun aPinnedRequestIsNotSentOnAConnectionThatIsNotHttps() {
+        val connection = FakeConnection()
+
+        val reply = send(connection, Request(Method.Post, URL, emptyMap(), "x", "ab".repeat(32)))
+
+        assertEquals(Reply.Unreachable, reply)
+        assertEquals(0, connection.sent.size())
     }
 
     @Test

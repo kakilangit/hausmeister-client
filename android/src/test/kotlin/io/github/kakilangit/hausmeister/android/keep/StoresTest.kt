@@ -47,6 +47,18 @@ public class StoresTest {
     }
 
     @Test
+    public fun keepsAPinnedLink() {
+        val pin = "ab".repeat(32)
+        val pinned = checkNotNull(Link.parse("https://machine.example:8443/#s3cret~$pin"))
+        assertTrue(store.keep(Pairing(pinned, "d1", "Phone")))
+
+        val read = SecretStore(file, sealer).read() as Kept.Found
+
+        assertEquals(pin, read.pairing.link.pin)
+        assertEquals("s3cret", read.pairing.link.token)
+    }
+
+    @Test
     public fun nothingKeptIsNotTheSameAsUnreadable() {
         assertEquals(Kept.Empty, store.read())
 
