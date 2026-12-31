@@ -12,12 +12,14 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.kakilangit.hausmeister.android.R
+import io.github.kakilangit.hausmeister.android.plan.PlanScreen
+import io.github.kakilangit.hausmeister.android.plan.PlanViewModel
 import io.github.kakilangit.hausmeister.android.ui.theme.HausmeisterTheme
 import io.github.kakilangit.hausmeister.core.Item
 import io.github.kakilangit.hausmeister.core.ItemKind
 import io.github.kakilangit.hausmeister.core.Items
 import io.github.kakilangit.hausmeister.core.Outcome
-import io.github.kakilangit.hausmeister.core.Plan
+import io.github.kakilangit.hausmeister.core.PlanDocument
 import io.github.kakilangit.hausmeister.core.Reply
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -241,11 +243,12 @@ public class ItemsTest {
     }
 
     @Test
-    public fun aPlanIsShownCheckedThenTextWithHiddenCharactersEscaped() {
-        val state: ReadState<Plan> = plan().read(planAnswer("# One\nt$HOSTILE", checked = "c$HOSTILE", title = HOSTILE))
+    public fun aPlanIsShownCheckedThenSectionsWithHiddenCharactersEscaped() {
+        val reply = planAnswer("# One\nt$HOSTILE", checked = "c$HOSTILE", title = HOSTILE)
+        val state: ReadState<PlanDocument> = plan().read(reply)
         show { PlanScreen(state, false, {}) }
 
-        assertEquals("https://machine.example/api/v1/plans/p1", transport.sent.single().url)
+        assertEquals("https://machine.example/api/v1/plans/p1/document", transport.sent.single().url)
         val tops =
             listOf(SHOWN, "c$SHOWN", "# One", "t$SHOWN").map {
                 compose
@@ -265,7 +268,12 @@ public class ItemsTest {
         val stale = shown(model.read(Reply.Unreachable))
 
         assertTrue(stale.stale)
-        assertEquals("body", stale.read.text)
+        assertEquals(
+            "body",
+            stale.read.sections
+                .single()
+                .markdown,
+        )
     }
 
     @Test

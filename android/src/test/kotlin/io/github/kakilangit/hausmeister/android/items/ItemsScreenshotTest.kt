@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import io.github.kakilangit.hausmeister.android.capture
 import io.github.kakilangit.hausmeister.core.Items
 import io.github.kakilangit.hausmeister.core.Outcome
-import io.github.kakilangit.hausmeister.core.Plan
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,22 +34,6 @@ private val full =
     )
 private val empty = ReadState.Shown(Items(1u, emptyList(), emptyList(), emptyList(), 0u, emptyList()), NOW)
 private val failed = ReadState.Failed(Outcome.Unreachable)
-private val plan =
-    ReadState.Shown(
-        Plan(
-            1u,
-            "p1",
-            "Water the plants",
-            "garden",
-            "ready",
-            "no",
-            "",
-            "d",
-            "# Water the plants\n\n## Goal\nNo plant is dry.",
-            "Checked: nothing found",
-        ),
-        NOW,
-    )
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -95,17 +78,6 @@ public class ItemsScreenshotTest {
     public fun aListThatSaysNotificationsAreOff() {
         val content = @Composable { ItemsScreen(empty, false, {}, {}, {}, silent = true) }
         assertEquals(LIGHT, render("items-silent-light", content))
-    }
-
-    @Test
-    public fun aPlanInLight() {
-        assertEquals(LIGHT, render("plan-light") { PlanScreen(plan, false, {}) })
-    }
-
-    @Test
-    @Config(qualifiers = "+night")
-    public fun aPlanInDark() {
-        assertEquals(DARK, render("plan-dark") { PlanScreen(plan, false, {}) })
     }
 
     /** Writes the picture and returns the colour at its bottom, under everything. */

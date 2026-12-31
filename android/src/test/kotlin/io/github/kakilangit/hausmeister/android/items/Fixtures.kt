@@ -6,7 +6,8 @@ import io.github.kakilangit.hausmeister.core.Item
 import io.github.kakilangit.hausmeister.core.ItemKind
 import io.github.kakilangit.hausmeister.core.Items
 import io.github.kakilangit.hausmeister.core.Link
-import io.github.kakilangit.hausmeister.core.Plan
+import io.github.kakilangit.hausmeister.core.PlanDocument
+import io.github.kakilangit.hausmeister.core.PlanSection
 import io.github.kakilangit.hausmeister.core.Reply
 import io.github.kakilangit.hausmeister.core.Request
 import io.github.kakilangit.hausmeister.core.Transport
@@ -52,11 +53,33 @@ internal fun answer(
     warnings: List<String> = emptyList(),
 ): Reply = Reply.Answered(200, InterfaceJson.encodeToString(Items(1u, needs, now, recent, older, warnings)))
 
+internal val PLAN =
+    PlanDocument(
+        version = 1u,
+        id = "p1",
+        title = "Water the plants",
+        project = "garden",
+        repos = listOf("app", "site"),
+        status = "ready",
+        approved = "no",
+        pr = "",
+        digest = "d",
+        epic = false,
+        tasks = emptyList(),
+        sections = emptyList(),
+        missing = emptyList(),
+        text = "",
+        checked = "Checked: nothing found",
+    )
+
+internal fun documentAnswer(document: PlanDocument): Reply = Reply.Answered(200, InterfaceJson.encodeToString(document))
+
+/** A plan whose only section is a Goal that says [text]. */
 internal fun planAnswer(
     text: String,
-    checked: String = "Checked: nothing found",
-    title: String = "Water the plants",
+    checked: String = PLAN.checked,
+    title: String = PLAN.title,
 ): Reply {
-    val plan = Plan(1u, "p1", title, "garden", "ready", "no", "", "d", text, checked)
-    return Reply.Answered(200, InterfaceJson.encodeToString(plan))
+    val goal = PlanSection("Goal", text, "")
+    return documentAnswer(PLAN.copy(title = title, checked = checked, sections = listOf(goal), text = "## Goal\n$text"))
 }

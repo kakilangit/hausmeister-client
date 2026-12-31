@@ -10,7 +10,6 @@ import io.github.kakilangit.hausmeister.core.HausmeisterApi
 import io.github.kakilangit.hausmeister.core.Link
 import io.github.kakilangit.hausmeister.core.Order
 import io.github.kakilangit.hausmeister.core.Outcome
-import io.github.kakilangit.hausmeister.core.Plan
 import io.github.kakilangit.hausmeister.core.Reply
 import io.github.kakilangit.hausmeister.core.Transport
 import io.github.kakilangit.hausmeister.core.message
@@ -59,6 +58,13 @@ internal class Signing(
     val signer: Signer,
 )
 
+/** The plan a command is about, as the screen shows it: [digest] is what gets signed. */
+internal data class Answerable(
+    val id: String,
+    val title: String,
+    val digest: String,
+)
+
 /** What came of asking: the app's own [words], or when there are none what the machine [said], made visible. */
 internal data class Verdict(
     @param:StringRes val words: Int?,
@@ -72,7 +78,7 @@ internal sealed interface SignState {
 
     /** Holds the plan it was taken on, and signs no other. */
     data class Step(
-        val plan: Plan,
+        val plan: Answerable,
         val action: CommandAction,
         val text: String = "",
     ) : SignState {
@@ -94,7 +100,7 @@ internal class SignViewModel(
     private var draft = ""
 
     fun ask(
-        plan: Plan,
+        plan: Answerable,
         action: CommandAction,
     ) {
         val text = if (action == CommandAction.Changes) draft else ""

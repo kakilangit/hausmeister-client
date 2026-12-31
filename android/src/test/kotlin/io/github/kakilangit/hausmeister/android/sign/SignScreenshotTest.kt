@@ -2,8 +2,9 @@ package io.github.kakilangit.hausmeister.android.sign
 
 import io.github.kakilangit.hausmeister.android.R
 import io.github.kakilangit.hausmeister.android.capture
-import io.github.kakilangit.hausmeister.android.items.PlanScreen
+import io.github.kakilangit.hausmeister.android.items.PLAN
 import io.github.kakilangit.hausmeister.android.items.ReadState
+import io.github.kakilangit.hausmeister.android.plan.PlanScreen
 import io.github.kakilangit.hausmeister.core.CommandAction
 import io.github.kakilangit.hausmeister.core.Link
 import io.github.kakilangit.hausmeister.core.Reply
@@ -17,6 +18,7 @@ import org.robolectric.annotation.GraphicsMode
 private const val LIGHT = 0xFFFAF6EF.toInt()
 private const val DARK = 0xFF1C1916.toInt()
 
+private val shown = PLAN.copy(id = SHOWN_PLAN.id, title = SHOWN_PLAN.title, digest = SHOWN_PLAN.digest)
 private val confirm = SignState.Step(SHOWN_PLAN, CommandAction.Approve)
 private val approved = Verdict(null, "The plan is approved.")
 private val changed = Verdict(R.string.sign_changed)
@@ -67,7 +69,7 @@ public class SignScreenshotTest {
         val model = SignViewModel(Signing(link, { Reply.Unreachable }, "phone") { Signed.Cancelled }) {}
         val picture =
             capture(name) {
-                PlanScreen(ReadState.Shown(SHOWN_PLAN), false, {}) { SignPanel(it, state, model) }
+                PlanScreen(ReadState.Shown(shown), false, {}) { SignPanel(it, state, model) }
             }
         return picture.getPixel(picture.width / 2, picture.height - 1)
     }

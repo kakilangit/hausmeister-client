@@ -7,7 +7,6 @@ import io.github.kakilangit.hausmeister.android.R
 import io.github.kakilangit.hausmeister.core.HausmeisterApi
 import io.github.kakilangit.hausmeister.core.Items
 import io.github.kakilangit.hausmeister.core.Outcome
-import io.github.kakilangit.hausmeister.core.Plan
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -59,11 +58,6 @@ internal open class ReadViewModel<T>(
 internal class ItemsViewModel(
     api: HausmeisterApi,
 ) : ReadViewModel<Items>(api::items)
-
-internal class PlanViewModel(
-    api: HausmeisterApi,
-    id: String,
-) : ReadViewModel<Plan>({ api.plan(id) })
 
 /** Why nothing could be read. [R.string.failure_server] takes the status. */
 @StringRes
