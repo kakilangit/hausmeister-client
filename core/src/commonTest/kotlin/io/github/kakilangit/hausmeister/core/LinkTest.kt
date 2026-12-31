@@ -6,7 +6,40 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
+private val pin = "0123456789abcdef".repeat(4)
+
 class LinkTest {
+    @Test
+    fun readsAPinnedLink() {
+        val link = assertNotNull(Link.parse("https://machine.example:8443/#s3cret~$pin"))
+        assertEquals("s3cret", link.token)
+        assertEquals(pin, link.pin)
+        assertEquals("https://machine.example:8443/#s3cret~$pin", link.address())
+        assertFalse("s3cret" in link.toString())
+    }
+
+    @Test
+    fun anUnpinnedLinkLeavesTrustToTheSystem() {
+        val link = assertNotNull(Link.parse("https://machine.example/#s3cret"))
+        assertNull(link.pin)
+        assertEquals("https://machine.example/#s3cret", link.address())
+    }
+
+    @Test
+    fun refusesABrokenPin() {
+        listOf(
+            "t~abc",
+            "t~",
+            "~$pin",
+            "t~$pin~$pin",
+            "t~~$pin",
+            "t~${pin}0",
+            "t~${pin.drop(1)}",
+            "t~${pin.uppercase()}",
+            "t~${pin.drop(1)}g",
+        ).forEach { assertNull(Link.parse("https://machine.example/#$it"), it) }
+    }
+
     @Test
     fun theAddressOfTheDashboardIsTaken() {
         val link = assertNotNull(Link.parse("https://machine.example/#s3cret_-A"))

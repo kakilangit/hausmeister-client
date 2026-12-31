@@ -15,6 +15,8 @@ public data class Request(
     val url: String,
     val headers: Map<String, String>,
     val body: String? = null,
+    /** As [Link.pin]: the only certificate to trust, or null for the system's trust. */
+    val pin: String? = null,
 ) {
     // Neither headers (the token) nor the body (a pairing code, a signature) is for a log.
     override fun toString(): String = "Request($method $url)"

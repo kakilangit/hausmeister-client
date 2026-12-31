@@ -50,7 +50,7 @@ public class HausmeisterApi(
     private suspend fun <T> get(
         path: String,
         type: DeserializationStrategy<T>,
-    ): Outcome<T> = call(Request(Method.Get, url(path), authorization), type)
+    ): Outcome<T> = call(Request(Method.Get, url(path), authorization, pin = link.pin), type)
 
     private suspend fun <T> post(
         path: String,
@@ -58,7 +58,7 @@ public class HausmeisterApi(
         type: DeserializationStrategy<T>,
     ): Outcome<T> {
         val headers = authorization + mapOf("Content-Type" to "application/json", "Origin" to link.base)
-        return call(Request(Method.Post, url(path), headers, body), type)
+        return call(Request(Method.Post, url(path), headers, body, link.pin), type)
     }
 
     private fun url(path: String): String = "${link.base}/api/v1/$path"

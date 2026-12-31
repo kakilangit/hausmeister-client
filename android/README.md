@@ -15,7 +15,10 @@ owner. There is no push service; a failed check is quiet.
 
 `sign/` answers a plan with one signed command; its unlock (`PromptSigner.kt`) is proven on a phone.
 
-`net/` is core's `Transport`: https only. `keep/` holds the link and device, encrypted with a Keystore key in a file no
+`net/` is core's `Transport`: https only. A link is `https://<host>[:port]/#<token>`, trusted by the system's
+certificate store, or `https://<host>[:port]/#<token>~<pin>` for a machine with a certificate of its own, a LAN one say:
+`<pin>` is the SHA-256 of that certificate, 64 lowercase hex. Only that certificate is then trusted, nothing is installed
+or confirmed on the phone, and the certificate must still name the host. A new certificate needs the new link. `keep/` holds the link and device, encrypted with a Keystore key in a file no
 backup reads, and the signing key, which needs a screen lock and the owner for each use. The tests use fakes: the
 Keystore does not run on the JVM, so what calls it (`AndroidKeys.kt`) is proven on a phone.
 
