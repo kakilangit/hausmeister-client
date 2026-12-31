@@ -8,9 +8,14 @@ cannot.
 
 ## Token
 
-`hausmeister web link` prints the address of the dashboard with the token after `#`. A client keeps that part and sends
-it with every request as `Authorization: Bearer <token>`. The address and the token are secrets. Removing
+`hausmeister web link` prints the address of the dashboard with the token after `#`, up to a `~` when there is one. A
+client keeps the token and sends it with every request as `Authorization: Bearer <token>`. The address and the token are secrets. Removing
 `secrets/web-token` of the state folder and restarting the daemon revokes every client.
+
+A link `<url>/#<token>~<digest>` is that of a machine serving its local network with its own certificate. `<digest>` is
+the SHA-256 of that certificate (DER), 64 lowercase hex characters. No authority signed the certificate, so a client that
+is not a browser pins it: it keeps the digest with the address, takes a TLS connection only when the served certificate
+has that digest, and takes no other. A link without `~` is verified as any https address is.
 
 ## Refusals
 
@@ -34,16 +39,24 @@ code answer alike with `403`: ask the owner for a new one.
 
 ## Commands
 
-A paired device may approve a plan, ask for changes to one and give an idea, and nothing else. It reads what the
+A paired device may approve a plan, ask for changes to one, deny one, give an idea and order the build queue, and nothing else. It reads what the
 command is about, takes a `Challenge`, signs, and sends a `Command`:
 
 | `action` | `target` | `digest` | `text` | Does |
 |---|---|---|---|---|
 | `approve` | plan id | the `digest` of the `Plan` the owner was shown | empty | approves that revision |
 | `changes` | plan id | the same | what to change | sends the plan back with the text |
+| `deny` | plan id | the same | why | denies the plan with that reason |
 | `idea` | a project of `/api/v1/projects` | `-` | the idea | starts the planner on a new plan |
+| `first` | plan id | `-` | empty | puts the plan first in the build queue |
+| `hold` | plan id | `-` | empty | keeps autobuild from starting it |
+| `release` | plan id | `-` | empty | ends the hold |
 
-`text` is UTF-8 of at most 16 KiB; for `changes` and `idea` it is not empty, nor only white space. `nonce` and `expires`
+`GET /api/v1/queue` gives the plans of epics that are not done, in the order they would start, with `waits` saying why
+one does not start now. `first` and `hold` of a plan that is not listed, done or denied are answered with `409`, as is a
+65th plan in a list.
+
+`text` is UTF-8 of at most 16 KiB; for `changes`, `deny` and `idea` it is not empty, nor only white space. `nonce` and `expires`
 are the challenge's. The signed message is eight lines, each ended by `\n`:
 
 ```
@@ -67,13 +80,26 @@ never sent again as it is: take a new challenge and sign again.
 A client never resends an idea by itself: a second send starts a second planner. After a `504`, or no answer, it asks
 the owner, who looks at `/api/v1/items` first.
 
+A command from a device that is not paired, or was revoked, is answered with `410`: forget the key and pair again.
+
 A plan that changed since it was read, and whatever the daemon refuses, is answered with `409`. Pairing and commands are
 the only writes.
+
+The dashboard's plan view, in a paired browser, offers to approve a plan, to ask for changes or to deny it when the plan
+is not approved, not `done` and not an epic. A denial takes its reason from the box of the changes. It signs the `digest` of the document on screen and never reads another one first.
+
+## Plan document
+
+`GET /api/v1/plans/{id}/document` is one plan ready to be shown: its header, `tasks`, and `sections`, each as `markdown`
+and as `html` that runs nothing and loads nothing (raw HTML is words, only `https://` links are links, an image is its
+alt text). `missing` names the required sections the file lacks. Text before the first section is in no section, and each
+section's `html` is made of that section alone: `text` is the whole file, what the `digest` and an approval cover, so a
+client lets the owner read it. A command about the plan names this `digest`, as it names that of a `Plan`.
 
 ## Plan text
 
 `text` and `checked` are raw strings, and agents write parts of them: a client makes control and direction characters
-visible before it shows them. `digest` is the revision digest of `text` that an approval names, not the sha256 of its
+visible before it shows them, in these and in `title`, `tasks` and `sections` (`html` included). `digest` is the revision digest of `text` that an approval names, not the sha256 of its
 bytes: a client signs it as given.
 
 A hidden character is shown as `<U+XXXX>`, its code point as at least four upper-case hex digits. Hidden are:
@@ -104,7 +130,14 @@ items with one `id`. In `needs` the pair of `id` and `kind` is unique: key on it
 ## Repositories
 
 `project` is the project an item belongs to. `repos` lists the repositories of the plan it is about; it is absent when
-the plan names none, when the item is not about a plan, and in a notice. A client shows `project / repo, repo`.
+the plan names none, when the item is not about a plan, and in a notice. A `merge-release` item is the exception: its
+`repos` is the one repository of the release, by the name of the checkout's folder. A client shows `project / repo, repo`.
+
+## Release lines
+
+`lines` names the release lines a release pull request releases, such as `android` and `ios`: what a merge of it
+publishes. It is absent on every other item, when the repository declares no line, and when they are not known; then a
+warning in `warnings` says why. `detail` names them too.
 
 ## What happened
 

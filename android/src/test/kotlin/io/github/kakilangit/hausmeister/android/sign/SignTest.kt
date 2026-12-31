@@ -217,6 +217,14 @@ public class SignTest {
     }
 
     @Test
+    public fun aGoneDeviceSaysPairAgain() {
+        machine.command = Reply.Answered(410, "gone")
+
+        assertEquals(Verdict(R.string.sign_gone), model().approve())
+        assertEquals(1, machine.commands().size)
+    }
+
+    @Test
     public fun theMachinesWordsAreShownWithHiddenCharactersEscaped() {
         machine.command = Reply.Answered(200, """{"version":1,"said":"ok\u202E"}""")
 

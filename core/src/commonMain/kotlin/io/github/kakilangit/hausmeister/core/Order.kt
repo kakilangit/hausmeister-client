@@ -33,5 +33,9 @@ private fun word(action: CommandAction): String =
     when (action) {
         CommandAction.Approve -> "approve"
         CommandAction.Changes -> "changes"
+        CommandAction.Deny -> "deny"
         CommandAction.Idea -> "idea"
+        CommandAction.First -> "first"
+        CommandAction.Hold -> "hold"
+        CommandAction.Release -> "release"
     }

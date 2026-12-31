@@ -26,9 +26,14 @@ private val objects =
         serializer<PairAsk>(),
         serializer<Paired>(),
         serializer<Plan>(),
+        serializer<PlanDocument>(),
         serializer<PlanRow>(),
+        serializer<PlanSection>(),
+        serializer<PlanTask>(),
         serializer<Plans>(),
         serializer<Projects>(),
+        serializer<Queue>(),
+        serializer<QueueRow>(),
     ).map { it.descriptor }.associateBy { it.serialName }
 
 private val words =
@@ -121,6 +126,7 @@ class SchemaTest {
                 type.kind == StructureKind.LIST -> "array<${typeShape(type.getElementDescriptor(0))}>"
                 type.serialName == "kotlin.UInt" -> "uint32"
                 type.serialName == "kotlin.ULong" -> "uint64"
+                type.kind == PrimitiveKind.BOOLEAN -> "boolean"
                 type.kind == PrimitiveKind.STRING && type.serialName.startsWith("kotlin.String") -> "string"
                 type.kind == StructureKind.CLASS || type.kind == SerialKind.ENUM -> type.serialName
                 type.kind == PrimitiveKind.STRING -> type.serialName

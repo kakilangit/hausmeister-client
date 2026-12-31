@@ -17,6 +17,7 @@ private const val GATEWAY_TIMEOUT = 504
 private val segment = Regex("[A-Za-z0-9_-]+")
 
 /** The client interface of the dashboard at [link]. Every request is sent once. */
+@Suppress("TooManyFunctions") // one function for each route
 public class HausmeisterApi(
     private val link: Link,
     private val transport: Transport,
@@ -32,6 +33,18 @@ public class HausmeisterApi(
         } else {
             Outcome.Malformed
         }
+
+    /** The plan ready to be shown. An [id] that is not a plan id is treated as by [plan]. */
+    public suspend fun document(id: String): Outcome<PlanDocument> =
+        if (segment.matches(id)) {
+            get("plans/$id/document", serializer())
+        } else {
+            Outcome.Malformed
+        }
+
+    public suspend fun queue(): Outcome<Queue> = get("queue", serializer())
+
+    public suspend fun plans(): Outcome<Plans> = get("plans", serializer())
 
     /** Pairs [publicKey], as [publicKeyHex] gives it, with the code the owner was shown. */
     public suspend fun pair(

@@ -31,7 +31,7 @@
             }
           },
           "403": {
-            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, from a device that is not paired, or with a signature that\ndoes not hold.",
+            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, or with a signature that does not hold.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -75,7 +75,7 @@
     },
     "/api/v1/command": {
       "post": {
-        "summary": "Carries out what a paired device signed: an approval, changes to a plan or an idea.",
+        "summary": "Carries out what a paired device signed: an approval, changes to a plan, a denial, an idea or a queue action.",
         "operationId": "command",
         "requestBody": {
           "content": {
@@ -119,7 +119,7 @@
             }
           },
           "403": {
-            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, from a device that is not paired, or with a signature that\ndoes not hold.",
+            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, or with a signature that does not hold.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -130,6 +130,16 @@
           },
           "409": {
             "description": "16 devices are paired already, or the command was refused: the body says why.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The device is not paired, or was revoked: forget its key and pair again.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -217,7 +227,7 @@
             }
           },
           "403": {
-            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, from a device that is not paired, or with a signature that\ndoes not hold.",
+            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, or with a signature that does not hold.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -305,7 +315,7 @@
             }
           },
           "403": {
-            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, from a device that is not paired, or with a signature that\ndoes not hold.",
+            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, or with a signature that does not hold.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -403,7 +413,7 @@
             }
           },
           "403": {
-            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, from a device that is not paired, or with a signature that\ndoes not hold.",
+            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, or with a signature that does not hold.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -482,7 +492,86 @@
             }
           },
           "403": {
-            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, from a device that is not paired, or with a signature that\ndoes not hold.",
+            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, or with a signature that does not hold.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The read was refused, or not answered.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The daemon is not running, or too many requests at once.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "It took too long; after a command, it may or may not have been carried out: read again before trying.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/{id}/document": {
+      "get": {
+        "summary": "One plan ready to be shown: header, tasks, sections as markdown and safe HTML. `502` for no such plan.",
+        "operationId": "document",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The plan id.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanDocument"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or not this one.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, or with a signature that does not hold.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -550,7 +639,75 @@
             }
           },
           "403": {
-            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, from a device that is not paired, or with a signature that\ndoes not hold.",
+            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, or with a signature that does not hold.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The read was refused, or not answered.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The daemon is not running, or too many requests at once.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "It took too long; after a command, it may or may not have been carried out: read again before trying.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/queue": {
+      "get": {
+        "summary": "The plans not yet done, in the order the daemon would start them.",
+        "operationId": "queue",
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Queue"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No token, or not this one.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an address of the dashboard, a request from the public internet, a `POST` from another `Origin`, a code that\npairs nothing, or a command that is used or too old, or with a signature that does not hold.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -683,7 +840,7 @@
           },
           "text": {
             "type": "string",
-            "description": "Empty for an approval; the changes asked for, or the idea, at most 16 KiB."
+            "description": "Empty for an approval; the changes asked for, the reason of a denial, or the idea, at most 16 KiB."
           }
         },
         "additionalProperties": false
@@ -694,7 +851,11 @@
         "enum": [
           "approve",
           "changes",
-          "idea"
+          "deny",
+          "idea",
+          "first",
+          "hold",
+          "release"
         ]
       },
       "Item": {
@@ -718,6 +879,13 @@
           },
           "kind": {
             "$ref": "#/components/schemas/ItemKind"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The release lines a release pull request releases; absent when there are none or they are not known."
           },
           "plan": {
             "type": [
@@ -922,6 +1090,95 @@
           }
         }
       },
+      "PlanDocument": {
+        "type": "object",
+        "description": "One plan ready to be shown: its header, tasks and sections, with the file and what was checked of it.",
+        "required": [
+          "version",
+          "id",
+          "title",
+          "project",
+          "repos",
+          "status",
+          "approved",
+          "pr",
+          "digest",
+          "epic",
+          "tasks",
+          "sections",
+          "missing",
+          "text",
+          "checked"
+        ],
+        "properties": {
+          "approved": {
+            "type": "string"
+          },
+          "checked": {
+            "type": "string",
+            "description": "As `Plan.checked`: what `plan show` and the review layers said."
+          },
+          "digest": {
+            "type": "string",
+            "description": "As `Plan.digest`: what a command about this text names."
+          },
+          "epic": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The required sections the file does not have."
+          },
+          "pr": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "repos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "As the header lists them."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanSection"
+            },
+            "description": "The H2 sections, in the order written."
+          },
+          "status": {
+            "type": "string"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanTask"
+            },
+            "description": "The task list items under `Tasks`."
+          },
+          "text": {
+            "type": "string",
+            "description": "The whole file as read: what the digest and an approval cover, sections or not."
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
       "PlanRow": {
         "type": "object",
         "description": "One plan of the list, as its file's header says it.",
@@ -951,6 +1208,45 @@
           },
           "title": {
             "type": "string"
+          }
+        }
+      },
+      "PlanSection": {
+        "type": "object",
+        "description": "One H2 section of a plan.",
+        "required": [
+          "name",
+          "markdown",
+          "html"
+        ],
+        "properties": {
+          "html": {
+            "type": "string",
+            "description": "`markdown` as HTML that runs and loads nothing, control and direction characters included."
+          },
+          "markdown": {
+            "type": "string",
+            "description": "The text from after the heading to the next H2."
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "PlanTask": {
+        "type": "object",
+        "description": "One task list item of a plan.",
+        "required": [
+          "done",
+          "text"
+        ],
+        "properties": {
+          "done": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string",
+            "description": "The item's words, markup left out, control and direction characters included."
           }
         }
       },
@@ -1000,6 +1296,65 @@
             "type": "integer",
             "format": "int32",
             "minimum": 0
+          }
+        }
+      },
+      "Queue": {
+        "type": "object",
+        "description": "The plans not yet done, in the order they would start.",
+        "required": [
+          "version",
+          "rows"
+        ],
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Row"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "Row": {
+        "type": "object",
+        "description": "One plan of the build queue.",
+        "required": [
+          "plan",
+          "title",
+          "project",
+          "repos",
+          "held"
+        ],
+        "properties": {
+          "held": {
+            "type": "boolean"
+          },
+          "plan": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "repos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "title": {
+            "type": "string"
+          },
+          "waits": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why it does not start now."
           }
         }
       }
