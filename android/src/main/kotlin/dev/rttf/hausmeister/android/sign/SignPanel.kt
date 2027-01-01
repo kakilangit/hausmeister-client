@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +53,11 @@ private fun Choices(
     val title = visible(plan.title)
     Wide(stringResource(R.string.sign_approve, title)) { model.ask(plan, CommandAction.Approve) }
     Wide(stringResource(R.string.sign_changes, title)) { model.ask(plan, CommandAction.Changes) }
+    val colors = MaterialTheme.colorScheme
+    Wide(
+        stringResource(R.string.sign_deny, title),
+        colors = ButtonDefaults.buttonColors(containerColor = colors.error, contentColor = colors.onError),
+    ) { model.ask(plan, CommandAction.Deny) }
 }
 
 @Composable
@@ -59,23 +66,48 @@ private fun Step(
     model: SignViewModel,
 ) {
     val title = visible(step.plan.title)
-    val changes = step.action == CommandAction.Changes
-    if (changes) {
-        OutlinedTextField(
-            value = step.text,
-            onValueChange = model::write,
-            label = { Text(stringResource(R.string.sign_text_label, title)) },
-            isError = step.text.isNotEmpty() && !step.ready,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    } else {
-        Text(stringResource(R.string.sign_confirm, title), style = MaterialTheme.typography.titleMedium)
-    }
-    val send = if (changes) R.string.sign_send else R.string.sign_confirm_yes
-    Wide(stringResource(send), step.ready, model::send)
+    val sendLabel =
+        when (step.action) {
+            CommandAction.Changes -> {
+                TextBox(step, stringResource(R.string.sign_text_label, title), model)
+                R.string.sign_send
+            }
+
+            CommandAction.Deny -> {
+                TextBox(step, stringResource(R.string.sign_deny_label, title), model)
+                R.string.sign_deny_yes
+            }
+
+            CommandAction.Approve,
+            CommandAction.Idea,
+            CommandAction.First,
+            CommandAction.Hold,
+            CommandAction.Release,
+            -> {
+                Text(stringResource(R.string.sign_confirm, title), style = MaterialTheme.typography.titleMedium)
+                R.string.sign_confirm_yes
+            }
+        }
+    Wide(stringResource(sendLabel), step.ready, onClick = model::send)
     TextButton(model::back, Modifier.heightIn(min = Sizes.controlHeight)) {
         Text(stringResource(R.string.sign_back))
     }
+}
+
+/** Where the text of [step] is written. */
+@Composable
+private fun TextBox(
+    step: SignState.Step,
+    label: String,
+    model: SignViewModel,
+) {
+    OutlinedTextField(
+        value = step.text,
+        onValueChange = model::write,
+        label = { Text(label) },
+        isError = step.text.isNotEmpty() && !step.ready,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
@@ -89,7 +121,9 @@ private fun Told(verdict: Verdict) {
 private fun Wide(
     text: String,
     enabled: Boolean = true,
+    colors: ButtonColors = ButtonDefaults.buttonColors(),
     onClick: () -> Unit,
 ) {
-    Button(onClick, Modifier.fillMaxWidth().heightIn(min = Sizes.controlHeight), enabled) { Text(text) }
+    val size = Modifier.fillMaxWidth().heightIn(min = Sizes.controlHeight)
+    Button(onClick, size, enabled, colors = colors) { Text(text) }
 }
