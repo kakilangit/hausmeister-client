@@ -1,7 +1,8 @@
 # Android
 
 The app, for Android 17 (API 37) only: Jetpack Compose with Material 3 over `core/`. It pairs the phone with one machine,
-shows what needs the owner, what runs now and what happened, and opens a plan to read it, approve it or ask for changes.
+shows what needs the owner, what runs now and what happened, and opens a plan to read it, approve it or ask for changes. It lists the build queue and every plan, and
+puts a queued plan first, holds it or releases it.
 The theme is `ui/theme/Theme.kt`, the only place with colours and sizes; the screenshot tests draw the screens.
 `build-logic/` holds what the build script computes, with its tests.
 
@@ -10,13 +11,15 @@ machine again.
 
 `items/` is the list and the plan, side by side on a wide screen: read when in front or pulled down, never stored.
 
+`plans/` is the Plans tab: the queue in the server's order, then every plan.
+
 `plan/` is a plan as a page. A section is shown as formatted text, or as plain text when the renderer could leave out
 part of it (`mustBePlain`). A link asks before it opens, and only `https://` opens.
 
 `notify/` checks every 15 minutes, at the earliest, while paired, and posts a notification for what newly needs the
 owner. There is no push service; a failed check is quiet.
 
-`sign/` answers a plan with one signed command; its unlock (`PromptSigner.kt`) is proven on a phone.
+`sign/` answers a plan, or orders the queue, with one signed command; its unlock (`PromptSigner.kt`) is proven on a phone.
 
 `net/` is core's `Transport`: https only. A link is `https://<host>[:port]/#<token>`, trusted by the system's
 certificate store, or `https://<host>[:port]/#<token>~<pin>` for a machine with a certificate of its own, a LAN one say:

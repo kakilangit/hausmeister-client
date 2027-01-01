@@ -32,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -49,6 +50,10 @@ import dev.rttf.hausmeister.android.R
 import dev.rttf.hausmeister.android.notify.Tap
 import dev.rttf.hausmeister.android.plan.PlanScreen
 import dev.rttf.hausmeister.android.plan.PlanViewModel
+import dev.rttf.hausmeister.android.plans.Ordering
+import dev.rttf.hausmeister.android.plans.PlansScreen
+import dev.rttf.hausmeister.android.plans.PlansViewModel
+import dev.rttf.hausmeister.android.sign.QueueViewModel
 import dev.rttf.hausmeister.android.sign.SignPanel
 import dev.rttf.hausmeister.android.sign.SignViewModel
 import dev.rttf.hausmeister.android.sign.Signing
@@ -87,6 +92,8 @@ internal fun MachineScreens(
 ) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
+    // The plans and the other tabs each keep their place while the other is shown.
+    val places = rememberSaveableStateHolder()
     val openPlan: (Item) -> Unit = { open = it.plan }
     LaunchedEffect(notices.tapped) {
         notices.tapped?.let {
@@ -110,13 +117,33 @@ internal fun MachineScreens(
                                 Scaffold { Muted(stringResource(R.string.no_plan), Modifier.padding(it)) }
                             }),
                 ) {
-                    val model = viewModel { ItemsViewModel(api) }
-                    val (state, refreshing) = watch(model)
                     // Beside an open plan, back closes the plan first.
-                    BackHandler(enabled = tab == Tab.History && open == null) { tab = Tab.Home }
+                    BackHandler(enabled = tab != Tab.Home && open == null) { tab = Tab.Home }
                     val choose: (Tab) -> Unit = { tab = it }
-                    val silent = notices.silent
-                    ItemsScreen(state, refreshing, model::refresh, openPlan, openUrl, silent, tab, choose, footer)
+                    places.SaveableStateProvider(tab == Tab.Plans) {
+                        when (tab) {
+                            Tab.Home, Tab.History -> {
+                                val model = viewModel { ItemsViewModel(api) }
+                                val (state, refreshing) = watch(model)
+                                val silent = notices.silent
+                                ItemsScreen(
+                                    state,
+                                    refreshing,
+                                    model::refresh,
+                                    openPlan,
+                                    openUrl,
+                                    silent,
+                                    tab,
+                                    choose,
+                                    footer,
+                                )
+                            }
+
+                            Tab.Plans -> {
+                                PlansRoute(api, signing, { open = it }, { Tabs(tab, choose) }, footer)
+                            }
+                        }
+                    }
                 }
                 entry<PlanKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
                     val model = viewModel { PlanViewModel(api, key.id) }
@@ -128,6 +155,22 @@ internal fun MachineScreens(
                 }
             },
     )
+}
+
+@Composable
+private fun PlansRoute(
+    api: HausmeisterApi,
+    signing: Signing,
+    openPlan: (String) -> Unit,
+    tabs: @Composable () -> Unit,
+    footer: @Composable () -> Unit,
+) {
+    val model = viewModel { PlansViewModel(api) }
+    val (state, refreshing) = watch(model)
+    val queue = viewModel { QueueViewModel(signing, model::reread) }
+    val moving = queue.state.collectAsStateWithLifecycle().value
+    val ordering = Ordering(moving, queue::move)
+    PlansScreen(state, refreshing, model::refresh, ordering, openPlan, tabs, footer)
 }
 
 /** What was read, or why not, pulled down to read again. [footer] is there in every state. */
@@ -188,7 +231,11 @@ internal fun ItemsScreen(
     val list =
         when (tab) {
             Tab.Home -> home
+
             Tab.History -> history
+
+            // [PlansScreen] has its own.
+            Tab.Plans -> home
         }
     ReadScreen(state, refreshing, refresh, footer, { Tabs(tab, choose) }, list) { shown ->
         val items = shown.read
@@ -200,6 +247,7 @@ internal fun ItemsScreen(
         when (tab) {
             Tab.Home -> home(items, cards)
             Tab.History -> history(items, cards)
+            Tab.Plans -> Unit
         }
     }
 }

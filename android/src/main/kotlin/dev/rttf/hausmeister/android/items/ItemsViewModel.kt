@@ -37,19 +37,28 @@ internal open class ReadViewModel<T>(
     val state = current.asStateFlow()
     private val busy = MutableStateFlow(false)
     val refreshing = busy.asStateFlow()
+    private var again = false
+
+    /** As [refresh], but a read already under way, which may be too old, is followed by another. */
+    fun reread() {
+        if (busy.value) again = true else refresh()
+    }
 
     fun refresh() {
         if (!busy.compareAndSet(false, true)) return
         if (current.value is ReadState.Failed) current.value = ReadState.Loading
         viewModelScope.launch {
-            val outcome = read()
-            val last = current.value as? ReadState.Shown
-            current.value =
-                if (outcome is Outcome.Done) {
-                    ReadState.Shown(outcome.value)
-                } else {
-                    last?.copy(stale = true) ?: ReadState.Failed(outcome)
-                }
+            do {
+                again = false
+                val outcome = read()
+                val last = current.value as? ReadState.Shown
+                current.value =
+                    if (outcome is Outcome.Done) {
+                        ReadState.Shown(outcome.value)
+                    } else {
+                        last?.copy(stale = true) ?: ReadState.Failed(outcome)
+                    }
+            } while (again)
             busy.value = false
         }
     }
