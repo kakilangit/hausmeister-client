@@ -1,6 +1,7 @@
 package io.github.kakilangit.hausmeister.android.items
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,7 +12,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -79,6 +82,7 @@ internal fun MachineScreens(
     footer: @Composable () -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }
+    var tab by rememberSaveable { mutableStateOf(Tab.Home) }
     val openPlan: (Item) -> Unit = { open = it.plan }
     LaunchedEffect(notices.tapped) {
         notices.tapped?.let {
@@ -104,7 +108,11 @@ internal fun MachineScreens(
                 ) {
                     val model = viewModel { ItemsViewModel(api) }
                     val (state, refreshing) = watch(model)
-                    ItemsScreen(state, refreshing, model::refresh, openPlan, openUrl, notices.silent, footer)
+                    // Beside an open plan, back closes the plan first.
+                    BackHandler(enabled = tab == Tab.History && open == null) { tab = Tab.Home }
+                    val choose: (Tab) -> Unit = { tab = it }
+                    val silent = notices.silent
+                    ItemsScreen(state, refreshing, model::refresh, openPlan, openUrl, silent, tab, choose, footer)
                 }
                 entry<PlanKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
                     val model = viewModel { PlanViewModel(api, key.id) }
@@ -126,12 +134,15 @@ internal fun <T> ReadScreen(
     refreshing: Boolean,
     refresh: () -> Unit,
     footer: @Composable () -> Unit = {},
+    header: @Composable () -> Unit = {},
+    list: LazyListState = rememberLazyListState(),
     content: LazyListScope.(ReadState.Shown<T>) -> Unit,
 ) {
-    Scaffold { insets ->
+    Scaffold(topBar = header) { insets ->
         PullToRefreshBox(refreshing, refresh, Modifier.fillMaxSize().padding(insets)) {
             LazyColumn(
                 Modifier.fillMaxSize(),
+                state = list,
                 contentPadding = PaddingValues(Sizes.gapLarge),
                 verticalArrangement = Arrangement.spacedBy(Sizes.gapMedium),
             ) {
@@ -163,20 +174,29 @@ internal fun ItemsScreen(
     openPlan: (Item) -> Unit,
     openUrl: (String) -> Unit,
     silent: Boolean = false,
+    tab: Tab = Tab.Home,
+    choose: (Tab) -> Unit = {},
     footer: @Composable () -> Unit = {},
 ) {
-    ReadScreen(state, refreshing, refresh, footer) { shown ->
+    // Each tab keeps its own place.
+    val home = rememberLazyListState()
+    val history = rememberLazyListState()
+    val list =
+        when (tab) {
+            Tab.Home -> home
+            Tab.History -> history
+        }
+    ReadScreen(state, refreshing, refresh, footer, { Tabs(tab, choose) }, list) { shown ->
         val items = shown.read
         if (silent) item { Warning(stringResource(R.string.notify_off)) }
         items(items.warnings) { Warning(visible(it)) }
-        val needs = R.string.section_needs to items.needs
-        listOf(needs, R.string.section_now to items.now, R.string.section_recent to items.recent)
-            .forEach { (title, section) ->
-                item { Text(stringResource(title), style = MaterialTheme.typography.titleLarge) }
-                if (section.isEmpty()) item { Muted(stringResource(R.string.section_empty)) }
-                items(section) { ItemCard(it, shown.at, openPlan, openUrl) }
-            }
-        if (items.older > 0u) item { Muted(stringResource(R.string.older, items.older.toString())) }
+        val cards: LazyListScope.(List<Item>) -> Unit = { section ->
+            items(section) { ItemCard(it, shown.at, openPlan, openUrl) }
+        }
+        when (tab) {
+            Tab.Home -> home(items, cards)
+            Tab.History -> history(items, cards)
+        }
     }
 }
 

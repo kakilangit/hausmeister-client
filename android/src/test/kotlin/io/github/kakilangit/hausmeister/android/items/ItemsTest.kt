@@ -88,10 +88,11 @@ public class ItemsTest {
         vararg needs: Item,
         warnings: List<String> = emptyList(),
         older: ULong = 0u,
+        tab: Tab = Tab.Home,
     ) {
         val read = Items(1u, needs.toList(), emptyList(), emptyList(), older, warnings)
         val state = ReadState.Shown(read, NOW)
-        show { ItemsScreen(state, false, {}, { opened += it.plan.orEmpty() }, { opened += it }) }
+        show { ItemsScreen(state, false, {}, { opened += it.plan.orEmpty() }, { opened += it }, tab = tab) }
     }
 
     private fun assertShown(
@@ -102,7 +103,7 @@ public class ItemsTest {
     }
 
     @Test
-    public fun theThreeSectionsKeepWhatTheMachineSaid() {
+    public fun theThreeListsKeepWhatTheMachineSaid() {
         val reply = answer(listOf(item("one")), listOf(item("two")), listOf(item("three")), older = 4u)
         val read = shown(items().read(reply)).read
 
@@ -115,13 +116,19 @@ public class ItemsTest {
         val card = item(HOSTILE, repos = listOf(HOSTILE, "site"))
         val hostile = card.copy(what = HOSTILE, project = HOSTILE, detail = HOSTILE)
 
-        list(hostile, warnings = listOf("w$HOSTILE"), older = 2u)
+        list(hostile, warnings = listOf("w$HOSTILE"))
 
         assertShown(SHOWN, times = 3)
         assertShown("$SHOWN / $SHOWN, site")
         assertShown("w$SHOWN")
+        assertShown("Nothing")
+    }
+
+    @Test
+    public fun theOlderItemsAreCountedInHistory() {
+        list(older = 2u, tab = Tab.History)
+
         assertShown("2 older items are not shown")
-        assertShown("Nothing", times = 2)
     }
 
     @Test
