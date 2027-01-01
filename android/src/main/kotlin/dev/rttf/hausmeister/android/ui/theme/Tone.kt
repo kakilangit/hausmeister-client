@@ -3,6 +3,10 @@ package dev.rttf.hausmeister.android.ui.theme
 import androidx.compose.ui.graphics.Color
 import dev.rttf.hausmeister.core.ItemKind
 
+/** How strong a tone's soft fill is: behind a pill, and behind a note. */
+internal const val PILL_FILL = 0.14f
+internal const val NOTE_FILL = 0.12f
+
 /** What a state means to the reader. Its colour is a cue beside the word, never instead of it. */
 internal enum class Tone { Yours, Running, Trouble, Done, Quiet }
 

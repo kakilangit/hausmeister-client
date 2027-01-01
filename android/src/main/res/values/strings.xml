@@ -76,6 +76,8 @@
     <string name="plan_missing">Missing: %1$s</string>
     <string name="plan_tasks">Tasks</string>
     <string name="plan_tasks_done">%1$d of %2$d</string>
+    <string name="plan_plain">shown as plain text</string>
+    <string name="plan_pull_request">Pull request</string>
     <string name="plan_whole">Show the whole file</string>
     <string name="plan_formatted">Show the formatted plan</string>
 
