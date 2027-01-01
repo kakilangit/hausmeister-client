@@ -32,6 +32,7 @@ internal data class Palette(
     val accentText: Color,
     val error: Color,
     val ok: Color,
+    val info: Color,
 )
 
 // The colour is the name of its own value: this is where the tokens are written.
@@ -49,6 +50,7 @@ private val lightPalette =
         accentText = Color(0xFFFFFFFF),
         error = Color(0xFFB2402E),
         ok = Color(0xFF2F7A46),
+        info = Color(0xFF2F5F8F),
     )
 
 // The colour is the name of its own value: this is where the tokens are written.
@@ -66,6 +68,7 @@ private val darkPalette =
         accentText = Color(0xFF241A0D),
         error = Color(0xFFFF8A7A),
         ok = Color(0xFF8FD6A0),
+        info = Color(0xFF8FC1FF),
     )
 
 /** The tokens in force, for those Material has no slot for, such as `ok`. */
@@ -78,6 +81,7 @@ internal object Sizes {
     val gapSmall = 4.dp
     val gapMedium = 8.dp
     val gapLarge = 16.dp
+    val chipBorder = 2.dp
 }
 
 private val shapes =

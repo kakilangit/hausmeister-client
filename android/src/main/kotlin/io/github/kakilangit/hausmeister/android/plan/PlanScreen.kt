@@ -1,5 +1,6 @@
 package io.github.kakilangit.hausmeister.android.plan
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,7 +34,11 @@ import io.github.kakilangit.hausmeister.android.items.ReadState
 import io.github.kakilangit.hausmeister.android.items.ReadViewModel
 import io.github.kakilangit.hausmeister.android.items.Warning
 import io.github.kakilangit.hausmeister.android.sign.Answerable
+import io.github.kakilangit.hausmeister.android.ui.theme.LocalPalette
 import io.github.kakilangit.hausmeister.android.ui.theme.Sizes
+import io.github.kakilangit.hausmeister.android.ui.theme.Tone
+import io.github.kakilangit.hausmeister.android.ui.theme.colourOf
+import io.github.kakilangit.hausmeister.android.ui.theme.toneOfStatus
 import io.github.kakilangit.hausmeister.core.HausmeisterApi
 import io.github.kakilangit.hausmeister.core.PlanDocument
 import io.github.kakilangit.hausmeister.core.PlanSection
@@ -105,15 +110,23 @@ private fun Head(plan: PlanDocument) {
         Muted(visible(place.joinToString(" / ")))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.gapMedium)) {
             if (plan.epic) Chip(stringResource(R.string.plan_epic))
-            Chip(visible(plan.status))
+            Chip(visible(plan.status), toneOfStatus(plan.status))
             Chip(stringResource(R.string.plan_approved, visible(plan.approved)))
         }
     }
 }
 
 @Composable
-private fun Chip(text: String) {
-    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+private fun Chip(
+    text: String,
+    tone: Tone? = null,
+) {
+    val border = tone?.let { BorderStroke(Sizes.chipBorder, LocalPalette.current.colourOf(it)) }
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        border = border,
+    ) {
         Text(
             text,
             Modifier.padding(horizontal = Sizes.gapMedium, vertical = Sizes.gapSmall),

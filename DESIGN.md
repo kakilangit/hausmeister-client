@@ -1,7 +1,7 @@
 # Design
 
 - Platform: mobile
-- Theme: `fineline` 0.1.0
+- Theme: `fineline` 0.2.0
 
 The app follows the system's light or dark and its font size, takes no colours from the wallpaper and keeps its content
 inside the insets. The code for these values is `android/src/main/kotlin/io/github/kakilangit/hausmeister/android/ui/theme/Theme.kt`.
@@ -21,6 +21,7 @@ inside the insets. The code for these values is `android/src/main/kotlin/io/gith
 | accent_text | #ffffff | #241a0d |
 | error | #b2402e | #ff8a7a |
 | ok | #2f7a46 | #8fd6a0 |
+| info | #2f5f8f | #8fc1ff |
 
 ## Sizes
 
@@ -31,3 +32,4 @@ inside the insets. The code for these values is `android/src/main/kotlin/io/gith
 | row height | 48 dp |
 | control height | 44 dp |
 | gaps | 4, 8, 16 dp |
+| chip border | 2 dp |
