@@ -4,7 +4,7 @@
 - Theme: `fineline` 0.2.0
 
 The app follows the system's light or dark and its font size, takes no colours from the wallpaper and keeps its content
-inside the insets. The code for these values is `android/src/main/kotlin/io/github/kakilangit/hausmeister/android/ui/theme/Theme.kt`.
+inside the insets. The code for these values is `android/src/main/kotlin/dev/rttf/hausmeister/android/ui/theme/Theme.kt`.
 
 ## Colours
 

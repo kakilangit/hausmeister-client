@@ -1,8 +1,8 @@
-import io.github.kakilangit.hausmeister.core.CommandAction
-import io.github.kakilangit.hausmeister.core.InterfaceJson
-import io.github.kakilangit.hausmeister.core.Order
-import io.github.kakilangit.hausmeister.core.message
-import io.github.kakilangit.hausmeister.core.visible
+import dev.rttf.hausmeister.core.CommandAction
+import dev.rttf.hausmeister.core.InterfaceJson
+import dev.rttf.hausmeister.core.Order
+import dev.rttf.hausmeister.core.message
+import dev.rttf.hausmeister.core.visible
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray

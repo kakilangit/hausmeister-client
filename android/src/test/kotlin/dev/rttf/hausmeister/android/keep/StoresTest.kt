@@ -1,0 +1,150 @@
+package dev.rttf.hausmeister.android.keep
+
+import android.security.keystore.KeyProperties
+import dev.rttf.hausmeister.core.Link
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.File
+import java.math.BigInteger
+import java.security.spec.ECGenParameterSpec
+import java.security.spec.ECPoint
+
+@RunWith(RobolectricTestRunner::class)
+public class StoresTest {
+    @get:Rule
+    public val folder: TemporaryFolder = TemporaryFolder()
+
+    private val sealer = FakeSealer()
+    private val file: File by lazy { File(folder.root, "pairing") }
+    private val store by lazy { SecretStore(file, sealer) }
+
+    private val link = checkNotNull(Link.parse("https://machine.example:8443/#s3cret"))
+
+    private fun pairing() = Pairing(link, "d1", "Phone\n\"one\"")
+
+    @Test
+    public fun whatIsKeptIsReadBackByAnotherStoreAndIsNotPlainOnDisk() {
+        assertTrue(store.keep(pairing()))
+
+        val read = SecretStore(file, sealer).read() as Kept.Found
+
+        assertEquals("https://machine.example:8443", read.pairing.link.base)
+        assertEquals("s3cret", read.pairing.link.token)
+        assertEquals("d1", read.pairing.device)
+        assertEquals("Phone\n\"one\"", read.pairing.name)
+        val disk = file.readText()
+        listOf("s3cret", "machine.example", "d1", "Phone").forEach { assertFalse(disk.contains(it)) }
+        assertFalse(read.pairing.toString().contains("machine"))
+    }
+
+    @Test
+    public fun keepsAPinnedLink() {
+        val pin = "ab".repeat(32)
+        val pinned = checkNotNull(Link.parse("https://machine.example:8443/#s3cret~$pin"))
+        assertTrue(store.keep(Pairing(pinned, "d1", "Phone")))
+
+        val read = SecretStore(file, sealer).read() as Kept.Found
+
+        assertEquals(pin, read.pairing.link.pin)
+        assertEquals("s3cret", read.pairing.link.token)
+    }
+
+    @Test
+    public fun nothingKeptIsNotTheSameAsUnreadable() {
+        assertEquals(Kept.Empty, store.read())
+
+        file.writeBytes(byteArrayOf(1, 2, 3))
+        assertEquals(Kept.Unreadable, store.read())
+
+        assertTrue(store.keep(pairing()))
+        sealer.broken = true
+        assertEquals(Kept.Unreadable, store.read())
+    }
+
+    @Test
+    public fun aFailedKeepSaysSoAndLeavesWhatWasThere() {
+        assertTrue(store.keep(pairing()))
+        val before = file.readBytes()
+        sealer.broken = true
+
+        assertFalse(store.keep(pairing()))
+        assertArrayEquals(before, file.readBytes())
+    }
+
+    @Test
+    public fun forgetRemovesTheLinkTheDeviceAndBothKeys() {
+        val vault = FakeVault()
+        val keys = DeviceKeyStore(vault)
+        keys.create()
+        store.keep(pairing())
+
+        assertTrue(forget(store, keys))
+
+        assertEquals(Kept.Empty, store.read())
+        assertFalse(file.exists())
+        assertFalse(sealer.keyed)
+        assertFalse(vault.held)
+    }
+
+    @Test
+    public fun aForgetThatFailsSaysSoAndStillRemovesTheKey() {
+        val vault = FakeVault()
+        val keys = DeviceKeyStore(vault)
+        keys.create()
+        store.keep(pairing())
+        sealer.broken = true
+
+        assertFalse(forget(store, keys))
+        assertFalse(vault.held)
+    }
+
+    @Test
+    public fun aPhoneWithoutAScreenLockGetsNoKey() {
+        val vault = FakeVault(screenLock = false)
+
+        assertEquals(KeyCreation.NoScreenLock, DeviceKeyStore(vault).create())
+        assertFalse(vault.held)
+    }
+
+    @Test
+    public fun aNewKeyAnswersItsPublicPointAsPairingTakesIt() {
+        val created = DeviceKeyStore(FakeVault()).create()
+
+        assertEquals(KeyCreation.Created("04" + "0".repeat(63) + "1" + "0".repeat(63) + "2"), created)
+    }
+
+    @Test
+    public fun aKeyThatCannotBeMadeOrReadIsAFailureAndIsNotLeftBehind() {
+        assertEquals(KeyCreation.Failed, DeviceKeyStore(FakeVault(point = null)).create())
+
+        val vault = FakeVault(point = ECPoint(BigInteger.ONE.shiftLeft(256), BigInteger.ONE))
+        assertEquals(KeyCreation.Failed, DeviceKeyStore(vault).create())
+        assertFalse(vault.held)
+    }
+
+    @Test
+    public fun theSigningKeyNeedsTheOwnerForEveryUse() {
+        val spec = signingKeySpec("alias")
+
+        assertEquals(KeyProperties.PURPOSE_SIGN, spec.purposes)
+        assertEquals("secp256r1", (spec.algorithmParameterSpec as ECGenParameterSpec).name)
+        assertArrayEquals(arrayOf(KeyProperties.DIGEST_SHA256), spec.digests)
+        assertTrue(spec.isUserAuthenticationRequired)
+        assertEquals(0, spec.userAuthenticationValidityDurationSeconds)
+        assertEquals(
+            KeyProperties.AUTH_BIOMETRIC_STRONG or KeyProperties.AUTH_DEVICE_CREDENTIAL,
+            spec.userAuthenticationType,
+        )
+        assertNotNull(spec.keystoreAlias)
+        assertNull(spec.attestationChallenge)
+    }
+}

@@ -20,7 +20,7 @@ gradlePlugin {
         // Applying it is what puts `appVersion` on a build script's classpath.
         register("appVersion") {
             id = "hausmeister.app-version"
-            implementationClass = "io.github.kakilangit.hausmeister.android.buildlogic.AppVersionPlugin"
+            implementationClass = "dev.rttf.hausmeister.android.buildlogic.AppVersionPlugin"
         }
     }
 }
