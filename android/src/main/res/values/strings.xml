@@ -85,6 +85,9 @@
     <string name="sign_confirm_yes">Yes, approve</string>
     <string name="sign_text_label">What to change in “%1$s”</string>
     <string name="sign_send">Send changes</string>
+    <string name="sign_deny">Deny “%1$s”</string>
+    <string name="sign_deny_label">Why deny “%1$s”</string>
+    <string name="sign_deny_yes">Deny this plan</string>
     <string name="sign_back">Back</string>
     <string name="sign_unlock">Unlock to sign</string>
     <string name="sign_changed">The plan changed or was refused.</string>

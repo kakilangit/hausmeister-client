@@ -1,7 +1,7 @@
 # Android
 
 The app, for Android 17 (API 37) only: Jetpack Compose with Material 3 over `core/`. It pairs the phone with one machine,
-shows what needs the owner, what runs now and what happened, and opens a plan to read it, approve it or ask for changes. It lists the build queue and every plan, and
+shows what needs the owner, what runs now and what happened, and opens a plan to read it, approve it, ask for changes or deny it. It lists the build queue and every plan, and
 puts a queued plan first, holds it or releases it.
 The theme is `ui/theme/Theme.kt`, the only place with colours and sizes; the screenshot tests draw the screens.
 `build-logic/` holds what the build script computes, with its tests.

@@ -66,13 +66,24 @@ internal sealed interface SignState {
         val action: CommandAction,
         val text: String = "",
     ) : SignState {
-        val ready: Boolean get() = action != CommandAction.Changes || canBeSent(text)
+        val ready: Boolean
+            get() =
+                when (action) {
+                    CommandAction.Changes, CommandAction.Deny -> canBeSent(text)
+
+                    CommandAction.Approve,
+                    CommandAction.Idea,
+                    CommandAction.First,
+                    CommandAction.Hold,
+                    CommandAction.Release,
+                    -> true
+                }
     }
 
     data object Sending : SignState
 }
 
-/** Approves a plan or asks for changes. Each command is signed and sent once; [reread] reads the plan again. */
+/** Approves, denies or asks for changes to a plan. Each command is sent once; [reread] reads the plan again. */
 internal class SignViewModel(
     private val signing: Signing,
     private val reread: () -> Unit,
@@ -80,21 +91,24 @@ internal class SignViewModel(
     private val current = MutableStateFlow<SignState>(SignState.Idle)
     val state = current.asStateFlow()
 
-    // Kept when the step is left, so that what was typed is not lost with a changed plan.
-    private var draft = ""
+    // Kept when the step is left, so that what was typed is not lost with a changed plan. One for each action,
+    // so that what was written for one is never sent as another.
+    private val drafts = mutableMapOf<CommandAction, String>()
 
     fun ask(
         plan: Answerable,
         action: CommandAction,
     ) {
-        val text = if (action == CommandAction.Changes) draft else ""
-        if (current.value != SignState.Sending) current.value = SignState.Step(plan, action, text)
+        if (current.value != SignState.Sending) {
+            current.value = SignState.Step(plan, action, drafts[action].orEmpty())
+        }
     }
 
     fun write(text: String) {
         val step = current.value as? SignState.Step ?: return
         // A character is at least a byte, so one more than the limit is enough to say it is too long.
-        draft = text.take(MAX_TEXT_BYTES + 1)
+        val draft = text.take(MAX_TEXT_BYTES + 1)
+        drafts[step.action] = draft
         current.value = step.copy(text = draft)
     }
 
@@ -110,7 +124,7 @@ internal class SignViewModel(
         viewModelScope.launch {
             val (plan, action, text) = step
             val verdict = carry(signing, action, plan.id, plan.digest, text)
-            if (verdict.words == null) draft = ""
+            if (verdict.words == null) drafts.clear()
             current.value = verdict
             if (verdict.words == R.string.sign_changed) reread()
         }
