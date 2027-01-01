@@ -42,6 +42,9 @@
     <string name="try_again">Try again</string>
     <string name="open_link">Open link</string>
     <string name="no_browser">Nothing on this phone can open the link</string>
+    <string name="link_ask">Open this link?</string>
+    <string name="link_not_https">Only an https link can be opened</string>
+    <string name="link_cancel">Cancel</string>
     <string name="no_plan">Choose a plan to read it</string>
     <string name="age_now">just now</string>
     <string name="age_minutes">%1$d min ago</string>

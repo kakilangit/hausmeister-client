@@ -86,17 +86,7 @@ internal fun MachineScreens(
             notices.taken()
         }
     }
-    val browser = LocalUriHandler.current
-    val context = LocalContext.current
-    val noBrowser = stringResource(R.string.no_browser)
-    val openUrl: (String) -> Unit = { url ->
-        try {
-            browser.openUri(url)
-        } catch (_: IllegalArgumentException) {
-            // Compose's handler rethrows ActivityNotFoundException as IllegalArgumentException.
-            Toast.makeText(context, noBrowser, Toast.LENGTH_LONG).show()
-        }
-    }
+    val openUrl = rememberOpenUrl()
     NavDisplay(
         backStack = listOfNotNull(ListKey, open?.let(::PlanKey)),
         onBack = { open = null },
@@ -259,4 +249,20 @@ internal fun <T> watch(model: ReadViewModel<T>): Pair<ReadState<T>, Boolean> {
         onStopOrDispose {}
     }
     return model.state.collectAsStateWithLifecycle().value to model.refreshing.collectAsStateWithLifecycle().value
+}
+
+/** Opens an address in the browser, and says so when nothing on the phone can. */
+@Composable
+internal fun rememberOpenUrl(): (String) -> Unit {
+    val browser = LocalUriHandler.current
+    val context = LocalContext.current
+    val noBrowser = stringResource(R.string.no_browser)
+    return { url ->
+        try {
+            browser.openUri(url)
+        } catch (_: IllegalArgumentException) {
+            // Compose's handler rethrows ActivityNotFoundException as IllegalArgumentException.
+            Toast.makeText(context, noBrowser, Toast.LENGTH_LONG).show()
+        }
+    }
 }

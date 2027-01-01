@@ -250,7 +250,7 @@ public class ItemsTest {
 
         assertEquals("https://machine.example/api/v1/plans/p1/document", transport.sent.single().url)
         val tops =
-            listOf(SHOWN, "c$SHOWN", "# One", "t$SHOWN").map {
+            listOf(SHOWN, "c$SHOWN", "One", "t$SHOWN").map {
                 compose
                     .onNodeWithText(it)
                     .fetchSemanticsNode()

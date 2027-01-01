@@ -68,30 +68,32 @@ internal fun PlanScreen(
     var whole by rememberSaveable { mutableStateOf(false) }
     // The sections tapped an odd number of times, by name.
     var tapped by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    ReadScreen(state, refreshing, refresh) { shown ->
-        val plan = shown.read
-        item { Head(plan) }
-        if (plan.checked.isNotEmpty()) items(plan.checked.split('\n')) { Text(visible(it)) }
-        if (plan.missing.isNotEmpty()) {
-            item { Warning(stringResource(R.string.plan_missing, visible(plan.missing.joinToString()))) }
-        }
-        item {
-            TextButton({ whole = !whole }, Modifier.heightIn(min = Sizes.controlHeight)) {
-                Text(stringResource(if (whole) R.string.plan_formatted else R.string.plan_whole))
+    AskingFirst {
+        ReadScreen(state, refreshing, refresh) { shown ->
+            val plan = shown.read
+            item { Head(plan) }
+            if (plan.checked.isNotEmpty()) items(plan.checked.split('\n')) { Text(visible(it)) }
+            if (plan.missing.isNotEmpty()) {
+                item { Warning(stringResource(R.string.plan_missing, visible(plan.missing.joinToString()))) }
             }
-        }
-        if (whole) {
-            items(plan.text.split('\n')) { Text(visible(it)) }
-        } else {
-            tasks(plan.tasks)
-            plan.sections.forEach { section ->
-                val open = (section.name == OPEN_BY_ITSELF) != (section.name in tapped)
-                section(section, open) {
-                    tapped = if (section.name in tapped) tapped - section.name else tapped + section.name
+            item {
+                TextButton({ whole = !whole }, Modifier.heightIn(min = Sizes.controlHeight)) {
+                    Text(stringResource(if (whole) R.string.plan_formatted else R.string.plan_whole))
                 }
             }
+            if (whole) {
+                items(plan.text.split('\n')) { Text(visible(it)) }
+            } else {
+                tasks(plan.tasks)
+                plan.sections.forEach { section ->
+                    val open = (section.name == OPEN_BY_ITSELF) != (section.name in tapped)
+                    section(section, open) {
+                        tapped = if (section.name in tapped) tapped - section.name else tapped + section.name
+                    }
+                }
+            }
+            plan.answerable()?.let { item { answer(it) } }
         }
-        plan.answerable()?.let { item { answer(it) } }
     }
 }
 
@@ -156,5 +158,10 @@ private fun LazyListScope.section(
             Muted(if (open) "▾" else "▸")
         }
     }
-    if (open) items(section.markdown.trim('\n').split('\n')) { Text(visible(it)) }
+    if (!open) return
+    if (mustBePlain(section.markdown)) {
+        items(section.markdown.trim('\n').split('\n')) { Text(visible(it)) }
+    } else {
+        item { FormattedSection(section.markdown) }
+    }
 }

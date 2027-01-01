@@ -10,6 +10,9 @@ machine again.
 
 `items/` is the list and the plan, side by side on a wide screen: read when in front or pulled down, never stored.
 
+`plan/` is a plan as a page. A section is shown as formatted text, or as plain text when the renderer could leave out
+part of it (`mustBePlain`). A link asks before it opens, and only `https://` opens.
+
 `notify/` checks every 15 minutes, at the earliest, while paired, and posts a notification for what newly needs the
 owner. There is no push service; a failed check is quiet.
 
