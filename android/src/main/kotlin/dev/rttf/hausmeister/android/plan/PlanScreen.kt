@@ -1,8 +1,8 @@
 package dev.rttf.hausmeister.android.plan
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -11,9 +11,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,25 +23,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
 import dev.rttf.hausmeister.android.R
 import dev.rttf.hausmeister.android.items.Muted
 import dev.rttf.hausmeister.android.items.ReadScreen
 import dev.rttf.hausmeister.android.items.ReadState
 import dev.rttf.hausmeister.android.items.ReadViewModel
 import dev.rttf.hausmeister.android.items.Warning
+import dev.rttf.hausmeister.android.items.rememberOpenUrl
 import dev.rttf.hausmeister.android.sign.Answerable
 import dev.rttf.hausmeister.android.ui.theme.LocalPalette
 import dev.rttf.hausmeister.android.ui.theme.Sizes
 import dev.rttf.hausmeister.android.ui.theme.Tone
-import dev.rttf.hausmeister.android.ui.theme.colourOf
 import dev.rttf.hausmeister.android.ui.theme.toneOfStatus
 import dev.rttf.hausmeister.core.HausmeisterApi
 import dev.rttf.hausmeister.core.PlanDocument
 import dev.rttf.hausmeister.core.PlanSection
-import dev.rttf.hausmeister.core.PlanTask
 import dev.rttf.hausmeister.core.visible
 
 /** The one section that is open before it is tapped. */
@@ -76,20 +71,36 @@ internal fun PlanScreen(
     AskingFirst {
         ReadScreen(state, refreshing, refresh) { shown ->
             val plan = shown.read
-            item { Head(plan) }
-            if (plan.checked.isNotEmpty()) items(plan.checked.split('\n')) { Text(visible(it)) }
-            if (plan.missing.isNotEmpty()) {
-                item { Warning(stringResource(R.string.plan_missing, visible(plan.missing.joinToString()))) }
-            }
             item {
-                TextButton({ whole = !whole }, Modifier.heightIn(min = Sizes.controlHeight)) {
-                    Text(stringResource(if (whole) R.string.plan_formatted else R.string.plan_whole))
+                Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) {
+                    val colors = ButtonDefaults.textButtonColors(contentColor = LocalPalette.current.accentInk)
+                    TextButton({ whole = !whole }, Modifier.heightIn(min = Sizes.rowHeight), colors = colors) {
+                        Text(stringResource(if (whole) R.string.plan_formatted else R.string.plan_whole))
+                    }
                 }
+            }
+            item { Head(plan) }
+            if (plan.checked.isNotEmpty()) {
+                val found = plan.checked.trimEnd('\n').split('\n')
+                item {
+                    NoteCard(Tone.Done) {
+                        found.forEach {
+                            Row(horizontalArrangement = Arrangement.spacedBy(Sizes.gapMedium)) {
+                                Text("✓")
+                                Text(visible(it))
+                            }
+                        }
+                    }
+                }
+            }
+            if (plan.missing.isNotEmpty()) {
+                val missing = visible(plan.missing.joinToString())
+                item { NoteCard(Tone.Trouble) { Warning(stringResource(R.string.plan_missing, missing)) } }
             }
             if (whole) {
                 items(plan.text.split('\n')) { Text(visible(it)) }
             } else {
-                tasks(plan.tasks)
+                if (plan.tasks.isNotEmpty()) item { TasksCard(plan.tasks) }
                 plan.sections.forEach { section ->
                     val open = (section.name == OPEN_BY_ITSELF) != (section.name in tapped)
                     section(section, open) {
@@ -104,54 +115,24 @@ internal fun PlanScreen(
 
 @Composable
 private fun Head(plan: PlanDocument) {
-    Column(verticalArrangement = Arrangement.spacedBy(Sizes.gapSmall)) {
+    val openUrl = rememberOpenUrl()
+    Column(verticalArrangement = Arrangement.spacedBy(Sizes.gapMedium)) {
         Text(visible(plan.title), style = MaterialTheme.typography.titleLarge)
         val place = listOf(plan.project, plan.repos.joinToString()).filter { it.isNotEmpty() }
         Muted(visible(place.joinToString(" / ")))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.gapMedium)) {
-            if (plan.epic) Chip(stringResource(R.string.plan_epic))
-            Chip(visible(plan.status), toneOfStatus(plan.status))
-            Chip(stringResource(R.string.plan_approved, visible(plan.approved)))
-        }
-    }
-}
-
-@Composable
-private fun Chip(
-    text: String,
-    tone: Tone? = null,
-) {
-    val border = tone?.let { BorderStroke(Sizes.chipBorder, LocalPalette.current.colourOf(it)) }
-    Surface(
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        border = border,
-    ) {
-        Text(
-            text,
-            Modifier.padding(horizontal = Sizes.gapMedium, vertical = Sizes.gapSmall),
-            style = MaterialTheme.typography.labelMedium,
-        )
-    }
-}
-
-private fun LazyListScope.tasks(tasks: List<PlanTask>) {
-    if (tasks.isEmpty()) return
-    item {
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Text(stringResource(R.string.plan_tasks), style = MaterialTheme.typography.titleMedium)
-            Muted(stringResource(R.string.plan_tasks_done, tasks.count { it.done }, tasks.size))
-        }
-    }
-    items(tasks) { task ->
-        Row(
-            Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
-                toggleableState = ToggleableState(task.done)
-            },
-            Arrangement.spacedBy(Sizes.gapMedium),
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Sizes.gapMedium),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Checkbox(checked = task.done, onCheckedChange = null)
-            Text(visible(task.text))
+            if (plan.epic) Pill(stringResource(R.string.plan_epic), Tone.Quiet)
+            Pill(visible(plan.status), toneOfStatus(plan.status))
+            val approval = if (plan.approved == "yes") Tone.Done else Tone.Quiet
+            Pill(stringResource(R.string.plan_approved, visible(plan.approved)), approval)
+            if (plan.pr.startsWith("https://")) {
+                Box(Modifier.clickable { openUrl(plan.pr) }.heightIn(min = Sizes.rowHeight), Alignment.Center) {
+                    Pill(stringResource(R.string.plan_pull_request), Tone.Quiet)
+                }
+            }
         }
     }
 }
@@ -161,20 +142,30 @@ private fun LazyListScope.section(
     open: Boolean,
     fold: () -> Unit,
 ) {
+    // Asked only of an open section, and once for both the card and the lines under it.
+    val plain = open && mustBePlain(section.markdown)
     item {
-        Row(
-            Modifier.fillMaxWidth().clickable(onClick = fold).heightIn(min = Sizes.rowHeight),
-            Arrangement.SpaceBetween,
-            Alignment.CenterVertically,
-        ) {
-            Text(visible(section.name), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Muted(if (open) "▾" else "▸")
+        SectionCard {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = fold)
+                    .heightIn(min = Sizes.rowHeight)
+                    .padding(horizontal = Sizes.gapLarge),
+                Arrangement.spacedBy(Sizes.gapMedium),
+                Alignment.CenterVertically,
+            ) {
+                Text(visible(section.name), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                Chevron(open)
+            }
+            if (open && !plain) {
+                Box(Modifier.padding(start = Sizes.gapLarge, end = Sizes.gapLarge, bottom = Sizes.gapLarge)) {
+                    FormattedSection(section.markdown)
+                }
+            }
         }
     }
-    if (!open) return
-    if (mustBePlain(section.markdown)) {
-        items(section.markdown.trim('\n').split('\n')) { Text(visible(it)) }
-    } else {
-        item { FormattedSection(section.markdown) }
-    }
+    if (!plain) return
+    item { Muted(stringResource(R.string.plan_plain)) }
+    items(section.markdown.trim('\n').split('\n')) { Text(visible(it)) }
 }

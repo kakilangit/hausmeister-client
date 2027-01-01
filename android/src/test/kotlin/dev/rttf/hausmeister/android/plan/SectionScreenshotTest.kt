@@ -52,10 +52,10 @@ public class SectionScreenshotTest {
         assertEquals(DARK, render("section-dark"))
     }
 
-    /** Writes the picture and returns the colour at its bottom, under everything. */
+    /** Writes the picture and returns the colour of the margin at its bottom, beside the cards. */
     private fun render(name: String): Int {
         val plan = PLAN.copy(sections = listOf(PlanSection("Goal", markdown, "")))
         val picture = capture(name) { PlanScreen(ReadState.Shown(plan), false, {}) }
-        return picture.getPixel(picture.width / 2, picture.height - 1)
+        return picture.getPixel(0, picture.height - 1)
     }
 }

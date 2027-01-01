@@ -12,6 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -33,6 +34,8 @@ internal data class Palette(
     val error: Color,
     val ok: Color,
     val info: Color,
+    val accentInk: Color,
+    val codeBackground: Color,
 )
 
 // The colour is the name of its own value: this is where the tokens are written.
@@ -47,10 +50,12 @@ private val lightPalette =
         text = Color(0xFF2B2118),
         textMuted = Color(0xFF6F6050),
         accent = Color(0xFFE08E3C),
-        accentText = Color(0xFFFFFFFF),
+        accentText = Color(0xFF241A0D),
         error = Color(0xFFB2402E),
         ok = Color(0xFF2F7A46),
         info = Color(0xFF2F5F8F),
+        accentInk = Color(0xFF9A5A14),
+        codeBackground = Color(0xFFF3ECDF),
     )
 
 // The colour is the name of its own value: this is where the tokens are written.
@@ -69,6 +74,8 @@ private val darkPalette =
         error = Color(0xFFFF8A7A),
         ok = Color(0xFF8FD6A0),
         info = Color(0xFF8FC1FF),
+        accentInk = Color(0xFFF2A65A),
+        codeBackground = Color(0xFF1C1916),
     )
 
 /** The tokens in force, for those Material has no slot for, such as `ok`. */
@@ -81,8 +88,26 @@ internal object Sizes {
     val gapSmall = 4.dp
     val gapMedium = 8.dp
     val gapLarge = 16.dp
-    val chipBorder = 2.dp
+    val gap = 12.dp
+    val cardRadius = 16.dp
+    val hairline = 1.dp
+    val pillHeight = 26.dp
+    val pillSide = 10.dp
+    val dot = 8.dp
+    val tick = 20.dp
+    val ring = 1.6.dp
+    val tagSide = 6.dp
+    val progress = 4.dp
+    val none = 0.dp
+    val chevron = 20.dp
+    val chevronStroke = 1.8.dp
 }
+
+/** Code within a line of words. */
+internal val monoInline = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 20.sp)
+
+/** A block of code. */
+internal val monoBlock = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 18.sp)
 
 private val shapes =
     Shapes(
@@ -113,8 +138,8 @@ private fun typography(): Typography {
         headlineLarge = base.headlineLarge.at(textTitle),
         headlineMedium = base.headlineMedium.at(textTitle),
         headlineSmall = base.headlineSmall.at(textTitle),
-        titleLarge = base.titleLarge.at(textTitle),
-        titleMedium = base.titleMedium.at(textLarge),
+        titleLarge = base.titleLarge.at(textTitle).copy(fontWeight = FontWeight.SemiBold),
+        titleMedium = base.titleMedium.at(textLarge).copy(fontWeight = FontWeight.SemiBold),
         titleSmall = base.titleSmall.at(textBody),
         bodyLarge = base.bodyLarge.at(textLarge),
         bodyMedium = base.bodyMedium.at(textBody),

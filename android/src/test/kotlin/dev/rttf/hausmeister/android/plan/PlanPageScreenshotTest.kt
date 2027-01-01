@@ -17,7 +17,11 @@ private const val DARK = 0xFF1C1916.toInt()
 
 private val plan =
     PLAN.copy(
-        tasks = listOf(PlanTask(true, "Fill the can"), PlanTask(false, "Water every pot")),
+        tasks =
+            listOf(
+                PlanTask(true, "Fill the can"),
+                PlanTask(false, "[app] Water every pot in `the hall` and on the sill, then write down which were dry"),
+            ),
         sections =
             listOf(
                 PlanSection("Goal", "No plant is dry.", ""),
