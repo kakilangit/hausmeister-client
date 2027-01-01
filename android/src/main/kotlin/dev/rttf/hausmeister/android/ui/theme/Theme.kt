@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 // The app's colours and sizes, and the only place they are written. The values are DESIGN.md's.
@@ -101,6 +102,12 @@ internal object Sizes {
     val none = 0.dp
     val chevron = 20.dp
     val chevronStroke = 1.8.dp
+    val keyColumn = 76.dp
+    val rowPad = 7.dp
+    val chipPad = 3.dp
+    val chipGap = 6.dp
+    val marker = 16.dp
+    val listItemGap = 6.dp
 }
 
 /** Code within a line of words. */
@@ -108,6 +115,19 @@ internal val monoInline = TextStyle(fontFamily = FontFamily.Monospace, fontSize 
 
 /** A block of code. */
 internal val monoBlock = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 18.sp)
+
+/** A chip's and inline code's fill: `control` at 55 %. */
+internal const val CONTROL_FILL = 0.55f
+
+/** The name of a group or a field, shown in upper case. */
+internal val fieldLabel =
+    TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
+
+/** The key of a key and value row, and a chip's words. */
+internal val monoSmall = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 16.sp)
+
+/** The indent of a wrapped line of code: two characters of the monospace font. */
+internal val codeIndent = 1.2.em
 
 private val shapes =
     Shapes(

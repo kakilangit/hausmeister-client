@@ -1,16 +1,33 @@
 package dev.rttf.hausmeister.android.plan
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.withStyle
+import com.mikepenz.markdown.compose.LocalOrderedListHandler
 import com.mikepenz.markdown.compose.components.MarkdownComponents
 import com.mikepenz.markdown.compose.components.markdownComponents
-import com.mikepenz.markdown.compose.elements.MarkdownTable
-import com.mikepenz.markdown.compose.elements.MarkdownTableHeader
-import com.mikepenz.markdown.compose.elements.MarkdownTableRow
+import com.mikepenz.markdown.compose.elements.MarkdownBulletList
+import com.mikepenz.markdown.compose.elements.MarkdownCodeBlock
+import com.mikepenz.markdown.compose.elements.MarkdownOrderedList
+import com.mikepenz.markdown.compose.elements.listDepth
 import com.mikepenz.markdown.m3.Markdown
+import com.mikepenz.markdown.model.BulletHandler
+import com.mikepenz.markdown.model.MarkdownAnnotator
+import com.mikepenz.markdown.model.markdownAnnotator
+import com.mikepenz.markdown.model.markdownPadding
 import com.mikepenz.markdown.model.rememberMarkdownState
+import dev.rttf.hausmeister.android.ui.theme.CONTROL_FILL
+import dev.rttf.hausmeister.android.ui.theme.LocalPalette
+import dev.rttf.hausmeister.android.ui.theme.Sizes
+import dev.rttf.hausmeister.android.ui.theme.monoInline
 import dev.rttf.hausmeister.core.visible
 import org.intellij.markdown.IElementType
 import org.intellij.markdown.MarkdownElementTypes
@@ -107,8 +124,8 @@ private fun withoutCode(markdown: String): String {
 }
 
 /**
- * True when the renderer is known to lose something of this node: the last line of a fence that is not closed, what
- * follows a fence's language, a row's cells beyond the header's, the address of a link without words.
+ * True when the renderer is known to lose something of this node: the last line of a fence that is not closed, a row's
+ * cells beyond the header's, the address of a link without words.
  */
 private fun cuts(
     node: ASTNode,
@@ -119,9 +136,7 @@ private fun cuts(
     val here =
         when (node.type) {
             MarkdownElementTypes.CODE_FENCE -> {
-                val info = node.child(MarkdownTokenTypes.FENCE_LANG)?.getTextInNode(text)
-                val language = info?.toString().orEmpty().trim()
-                node.child(MarkdownTokenTypes.CODE_FENCE_END) == null || language.any { it.isWhitespace() }
+                node.child(MarkdownTokenTypes.CODE_FENCE_END) == null
             }
 
             // The parser takes what is beyond the last column for one long separator.
@@ -154,31 +169,66 @@ internal fun mustBePlain(markdown: String): Boolean {
     return cuts(parser.buildMarkdownTreeFromString(shown as CharSequence), shown)
 }
 
-/** The library cuts a table's cell after one line; here every cell wraps as far as it needs. */
-private fun components(): MarkdownComponents =
+/** A marker in a column of its own. */
+private val markerColumn: RowScope.() -> Modifier = {
+    Modifier.widthIn(min = Sizes.marker).padding(end = Sizes.gapSmall)
+}
+
+/** Blocks, tables and lists as the app draws them; the library's table would scroll sideways. */
+private fun components(muted: Color): MarkdownComponents =
     markdownComponents(
-        table = { table ->
-            MarkdownTable(
-                content = table.content,
-                node = table.node,
-                style = table.typography.table,
-                headerBlock = { content, header, width, style ->
-                    MarkdownTableHeader(content, header, width, style, maxLines = Int.MAX_VALUE)
-                },
-                rowBlock = { content, row, width, style ->
-                    MarkdownTableRow(content, row, width, style, maxLines = Int.MAX_VALUE)
-                },
-            )
+        codeFence = { Fence(it.content, it.node, it.typography.code) },
+        codeBlock = {
+            MarkdownCodeBlock(it.content, it.node, it.typography.code) { code, _, _ -> CodeBlock(code, "") }
+        },
+        table = { PlanTable(it.content, it.node, it.typography.table) },
+        unorderedList = {
+            val style = it.typography.bullet.copy(color = muted)
+            MarkdownBulletList(it.content, it.node, style, it.listDepth, markerModifier = markerColumn)
+        },
+        orderedList = {
+            val style = it.typography.ordered.copy(color = muted)
+            MarkdownOrderedList(it.content, it.node, style, it.listDepth, markerModifier = markerColumn)
         },
     )
+
+/** A code span without the spaces the library puts around it. Line ends within it are spaces. */
+private fun inlineCodeAs(code: SpanStyle): MarkdownAnnotator =
+    markdownAnnotator { content, child ->
+        val isSpan = child.type == MarkdownElementTypes.CODE_SPAN
+        if (isSpan) {
+            val words =
+                child.children
+                    .drop(1)
+                    .dropLast(1)
+                    // The mark of a quote at the start of a later line.
+                    .filter { it.type != MarkdownTokenTypes.BLOCK_QUOTE }
+                    .joinToString("") { it.getTextInNode(content) }
+                    .replace('\n', ' ')
+            withStyle(code) { append(words) }
+        }
+        isSpan
+    }
 
 /** [markdown] as formatted text. Only for what [mustBePlain] lets through. */
 @Composable
 internal fun FormattedSection(markdown: String) {
     val shown = visible(markdown)
+    val palette = LocalPalette.current
+    val code = monoInline.copy(background = palette.control.copy(alpha = CONTROL_FILL)).toSpanStyle()
     // A new text gets a new state, which is parsed at once: a section is never blank.
     key(shown) {
         val state = rememberMarkdownState(shown, immediate = true)
-        Markdown(markdownState = state, modifier = Modifier.fillMaxWidth(), components = components())
+        // A number is the one that is written, not one counted from the first.
+        val numbers = BulletHandler { _, marker, _, _, _ -> marker?.trim().toString() }
+        CompositionLocalProvider(LocalOrderedListHandler provides numbers) {
+            Markdown(
+                markdownState = state,
+                modifier = Modifier.fillMaxWidth(),
+                padding = markdownPadding(listItemTop = Sizes.listItemGap, listItemBottom = Sizes.none),
+                annotator = inlineCodeAs(code),
+                components = components(palette.textMuted),
+            )
+        }
     }
 }
