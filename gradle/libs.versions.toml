@@ -17,6 +17,8 @@ work = "2.12.0"
 ktlint = "2.0.0"
 # Newest stable; 2.x exists only as alpha.
 detekt = "1.23.8"
+# Markdown with tables and code, Apache-2.0.
+markdown = "0.47.0"
 # SHA-256 in common code, which Kotlin's standard library has none of.
 okio = "3.19.0"
 # Screenshot tests on the JVM, no emulator.
@@ -51,6 +53,8 @@ androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecy
 # The check every quarter of an hour, and a WorkManager to drive in a test.
 androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 androidx-work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
+# A plan's sections as formatted text, without writing a renderer. No image loader.
+markdown-renderer-m3 = { module = "com.mikepenz:multiplatform-markdown-renderer-m3", version.ref = "markdown" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
