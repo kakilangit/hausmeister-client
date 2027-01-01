@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A placeholder: a house inside the adaptive icon's safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,32L76,52H70V74H59V60H49V74H38V52H32Z" />
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.1" android:scaleY="0.1" android:translateX="2.8" android:translateY="1.8">
+        <path android:pathData="M512,232L772,382L512,532L252,382Z" android:fillColor="#FFF8EC"
+            android:strokeColor="#FFF8EC" android:strokeWidth="16" android:strokeLineJoin="round" />
+        <path android:pathData="M252,382L512,532V812L252,662Z" android:fillColor="#F2D9BC"
+            android:strokeColor="#F2D9BC" android:strokeWidth="16" android:strokeLineJoin="round" />
+        <path android:pathData="M772,382L512,532V812L772,662Z" android:fillColor="#D9B596"
+            android:strokeColor="#D9B596" android:strokeWidth="16" android:strokeLineJoin="round" />
+        <path android:pathData="M590,767V619C590,574 612,536 642,519C672,502 694,518 694,563V707Z" android:fillColor="#3A1712" />
+        <path android:pathData="M606,758V623C606,590 622,560 643,548C664,536 678,547 678,580V716Z" android:fillColor="#FFC85A" />
+        <path android:pathData="M606,758L678,716L760,774L688,816Z" android:fillColor="#FFC85A" android:fillAlpha="0.55" />
+    </group>
 </vector>

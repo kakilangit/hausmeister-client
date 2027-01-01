@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The themed icon's paths on a 24 canvas: the status bar keeps only alpha. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <group android:scaleX="0.037" android:scaleY="0.037" android:translateX="-6.944" android:translateY="-7.314">
+        <path android:pathData="M512,232L772,382L512,532L252,382Z" android:fillColor="#FFFFFF"
+            android:strokeColor="#FFFFFF" android:strokeWidth="16" android:strokeLineJoin="round" />
+        <path android:pathData="M244,398L502,547V808L244,659Z" android:fillColor="#FFFFFF" android:fillAlpha="0.72" />
+        <path android:pathData="M780,398L522,547V808L780,659ZM590,767V619C590,574 612,536 642,519C672,502 694,518 694,563V707Z"
+            android:fillColor="#FFFFFF" android:fillAlpha="0.48" android:fillType="evenOdd" />
+    </group>
+</vector>
