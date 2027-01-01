@@ -33,10 +33,13 @@
     <string name="failure_not_kept">The pairing could not be saved on this phone. Ask for a new code.</string>
     <string name="failure_not_forgotten">Not everything could be removed. Try again.</string>
 
+    <string name="tab_home">Home</string>
+    <string name="tab_history">History</string>
     <string name="section_needs">Needs you</string>
     <string name="section_now">Now</string>
-    <string name="section_recent">Recent</string>
     <string name="section_empty">Nothing</string>
+    <string name="home_empty">Nothing needs you</string>
+    <string name="history_empty">Nothing in the last day</string>
     <string name="older">%1$s older items are not shown</string>
     <string name="stale">Could not refresh. This may be out of date.</string>
     <string name="try_again">Try again</string>
