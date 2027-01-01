@@ -35,6 +35,18 @@
 
     <string name="tab_home">Home</string>
     <string name="tab_history">History</string>
+    <string name="tab_plans">Plans</string>
+    <string name="queue_title">Queue (%1$d)</string>
+    <string name="queue_held">Held</string>
+    <string name="queue_build_next">Build next</string>
+    <string name="queue_hold">Hold</string>
+    <string name="queue_release">Release</string>
+    <string name="queue_is_next">“%1$s” is next</string>
+    <string name="queue_is_held">“%1$s” is held</string>
+    <string name="queue_is_released">“%1$s” is released</string>
+    <string name="queue_failed">Failed (%1$d)</string>
+    <string name="plans_all">All plans</string>
+    <string name="plans_done">Done (%1$d)</string>
     <string name="section_needs">Needs you</string>
     <string name="section_now">Now</string>
     <string name="section_empty">Nothing</string>

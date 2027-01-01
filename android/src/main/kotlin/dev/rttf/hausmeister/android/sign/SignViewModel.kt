@@ -4,31 +4,15 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.rttf.hausmeister.android.R
-import dev.rttf.hausmeister.core.Command
 import dev.rttf.hausmeister.core.CommandAction
-import dev.rttf.hausmeister.core.HausmeisterApi
 import dev.rttf.hausmeister.core.Link
-import dev.rttf.hausmeister.core.Order
-import dev.rttf.hausmeister.core.Outcome
-import dev.rttf.hausmeister.core.Reply
 import dev.rttf.hausmeister.core.Transport
-import dev.rttf.hausmeister.core.message
-import dev.rttf.hausmeister.core.rawSignatureHex
-import dev.rttf.hausmeister.core.visible
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /** The most UTF-8 bytes the contract takes as the text of a command. */
 internal const val MAX_TEXT_BYTES = 16 * 1024
-
-private const val OK = 200
-private const val UNAUTHORIZED = 401
-private const val FORBIDDEN = 403
-private const val CONFLICT = 409
-private const val GONE = 410
-private const val UNAVAILABLE = 503
-private const val GATEWAY_TIMEOUT = 504
 
 internal fun canBeSent(text: String): Boolean = text.isNotBlank() && text.encodeToByteArray().size <= MAX_TEXT_BYTES
 
@@ -124,54 +108,11 @@ internal class SignViewModel(
         if (!step.ready) return
         current.value = SignState.Sending
         viewModelScope.launch {
-            val verdict = carryOut(step)
+            val (plan, action, text) = step
+            val verdict = carry(signing, action, plan.id, plan.digest, text)
             if (verdict.words == null) draft = ""
             current.value = verdict
             if (verdict.words == R.string.sign_changed) reread()
         }
     }
-
-    private suspend fun carryOut(step: SignState.Step): Verdict {
-        // The last status is kept, because core's [Outcome] does not tell a 503 from a 504.
-        var status: Int? = null
-        val api =
-            HausmeisterApi(signing.link) { request ->
-                status = null
-                signing.transport.send(request).also { status = (it as? Reply.Answered)?.status }
-            }
-        val asked = api.challenge()
-        if (asked !is Outcome.Done) return refusal(status, asked, R.string.sign_not_sent)
-        val (plan, action, text) = step
-        val challenge = asked.value
-        val order = Order(signing.device, action, plan.id, plan.digest, challenge.nonce, challenge.expires, text)
-        val signed = signing.signer.sign(message(order).encodeToByteArray())
-        val signature = (signed as? Signed.Signature)?.let { rawSignatureHex(it.der) }
-        val outcome = signature?.let { api.command(order.signed(it)) }
-        return if (outcome == null) {
-            Verdict(if (signed == Signed.NoKey) R.string.sign_no_key else R.string.sign_cancelled)
-        } else if (outcome is Outcome.Done) {
-            Verdict(null, visible(outcome.value.said))
-        } else {
-            // A 200 that cannot be read, like no answer, leaves open whether it was carried out.
-            refusal(status.takeUnless { it == OK }, outcome, R.string.sign_unsure)
-        }
-    }
 }
-
-private fun Order.signed(signature: String) = Command(device, action, target, digest, nonce, expires, text, signature)
-
-/** What an answer that is not the one asked for means; [lost] when none came. */
-private fun refusal(
-    status: Int?,
-    outcome: Outcome<*>,
-    @StringRes lost: Int,
-): Verdict =
-    when (status) {
-        CONFLICT -> Verdict(R.string.sign_changed)
-        UNAUTHORIZED -> Verdict(R.string.failure_token_refused)
-        FORBIDDEN -> Verdict(R.string.sign_refused)
-        GONE -> Verdict(R.string.sign_gone)
-        UNAVAILABLE -> Verdict(R.string.sign_busy)
-        null, GATEWAY_TIMEOUT -> Verdict(lost)
-        else -> Verdict(R.string.sign_failed, visible((outcome as? Outcome.Failed)?.said.orEmpty()), status)
-    }

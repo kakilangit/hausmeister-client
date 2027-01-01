@@ -13,8 +13,11 @@ import dev.rttf.hausmeister.core.Item
 import dev.rttf.hausmeister.core.Items
 import androidx.compose.material3.Tab as TabButton
 
-/** What the main screen shows: [Home] what needs the owner and what runs now, [History] what happened. */
-internal enum class Tab { Home, History }
+/**
+ * What the main screen shows: [Home] what needs the owner and what runs now, [History] what happened, [Plans] the
+ * build queue and every plan.
+ */
+internal enum class Tab { Home, History, Plans }
 
 @Composable
 internal fun Tabs(
@@ -27,6 +30,7 @@ internal fun Tabs(
                 when (tab) {
                     Tab.Home -> R.string.tab_home
                     Tab.History -> R.string.tab_history
+                    Tab.Plans -> R.string.tab_plans
                 }
             TabButton(tab == chosen, { choose(tab) }, text = { Text(stringResource(words)) })
         }
