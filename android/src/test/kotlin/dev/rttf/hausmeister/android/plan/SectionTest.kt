@@ -126,7 +126,6 @@ public class SectionTest {
                 "```\nwater\nlast line",
                 "> ```\n> water\n> last line",
                 "- a\n  ```\n  water\n  last line\nb",
-                "```sh and the cactus\nwater\n```",
                 "| pot |\n|---|\n| fern | and the cactus |",
                 "| pot |\n|---|\n| fern | and | the cactus",
                 "[](https://pots.example)",

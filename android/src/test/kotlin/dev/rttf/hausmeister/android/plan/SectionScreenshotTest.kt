@@ -32,6 +32,27 @@ private val markdown =
     | Fern | A full can, twice, and a little mist on the leaves when the room is dry |
     | Cactus | A cup |
 
+    ```toml spec
+    spec = 1
+    needs = ["cards"]
+    touches = ["pots/**", "cans/**", "a/rather/long/path/to/the/watering/cans/**"]
+    size = 400
+
+    [[criteria]]
+    id = "c1"
+    text = "Every pot is watered"
+    check = ["sh", "-c", "water --all | grep -q 'ok: every pot is wet'"]
+    ```
+
+    | Pot | Where | When | How much | Note |
+    |---|---|---|---|---|
+    | `fern` | door | Monday | A full can | mist |
+    | cactus | window | June | A cup |  |
+
+    0. Fill
+    1. Pour
+    3. Rest
+
     ```kotlin
     fun water(pots: List<String>) = pots.forEach(::pour)
     ```
@@ -39,7 +60,7 @@ private val markdown =
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w411dp-h891dp-xhdpi")
+@Config(qualifiers = "w411dp-h2400dp-xhdpi")
 public class SectionScreenshotTest {
     @Test
     public fun aSectionInLight() {
