@@ -18,14 +18,13 @@ import io.github.kakilangit.hausmeister.android.R
 import io.github.kakilangit.hausmeister.android.ui.theme.LocalPalette
 import io.github.kakilangit.hausmeister.android.ui.theme.Sizes
 import io.github.kakilangit.hausmeister.core.CommandAction
-import io.github.kakilangit.hausmeister.core.Plan
 import io.github.kakilangit.hausmeister.core.visible
 
 /** The buttons under [plan], the step they lead to, and what came of it. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SignPanel(
-    plan: Plan,
+    plan: Answerable,
     state: SignState,
     model: SignViewModel,
 ) {
@@ -46,7 +45,7 @@ internal fun SignPanel(
 
 @Composable
 private fun Choices(
-    plan: Plan,
+    plan: Answerable,
     model: SignViewModel,
 ) {
     val title = visible(plan.title)

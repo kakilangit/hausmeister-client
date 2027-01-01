@@ -43,25 +43,23 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.kakilangit.hausmeister.android.R
 import io.github.kakilangit.hausmeister.android.notify.Tap
+import io.github.kakilangit.hausmeister.android.plan.PlanScreen
+import io.github.kakilangit.hausmeister.android.plan.PlanViewModel
 import io.github.kakilangit.hausmeister.android.sign.SignPanel
 import io.github.kakilangit.hausmeister.android.sign.SignViewModel
 import io.github.kakilangit.hausmeister.android.sign.Signing
 import io.github.kakilangit.hausmeister.android.ui.theme.Sizes
 import io.github.kakilangit.hausmeister.core.HausmeisterApi
 import io.github.kakilangit.hausmeister.core.Item
-import io.github.kakilangit.hausmeister.core.ItemKind
 import io.github.kakilangit.hausmeister.core.Items
 import io.github.kakilangit.hausmeister.core.Outcome
-import io.github.kakilangit.hausmeister.core.Plan
 import io.github.kakilangit.hausmeister.core.visible
 import java.time.Instant
 
 private data object ListKey
 
-/** [review] when the plan was opened from an item that asks for its review: only then can it be answered. */
 private data class PlanKey(
     val id: String,
-    val review: Boolean,
 )
 
 /** What notifications bring to the screens: [silent] when none would be shown, and a [tapped] one. */
@@ -81,15 +79,10 @@ internal fun MachineScreens(
     footer: @Composable () -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }
-    var review by rememberSaveable { mutableStateOf(false) }
-    val openPlan: (Item) -> Unit = { item ->
-        open = item.plan
-        review = item.kind == ItemKind.ReviewPlan
-    }
+    val openPlan: (Item) -> Unit = { open = it.plan }
     LaunchedEffect(notices.tapped) {
         notices.tapped?.let {
             open = it.plan
-            review = it.review
             notices.taken()
         }
     }
@@ -105,7 +98,7 @@ internal fun MachineScreens(
         }
     }
     NavDisplay(
-        backStack = listOfNotNull(ListKey, open?.let { PlanKey(it, review) }),
+        backStack = listOfNotNull(ListKey, open?.let(::PlanKey)),
         onBack = { open = null },
         entryDecorators =
             listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
@@ -126,9 +119,9 @@ internal fun MachineScreens(
                 entry<PlanKey>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
                     val model = viewModel { PlanViewModel(api, key.id) }
                     val (state, refreshing) = watch(model)
-                    val signer = if (key.review) viewModel { SignViewModel(signing, model::refresh) } else null
+                    val signer = viewModel { SignViewModel(signing, model::refresh) }
                     PlanScreen(state, refreshing, model::refresh) { plan ->
-                        signer?.let { SignPanel(plan, it.state.collectAsStateWithLifecycle().value, it) }
+                        SignPanel(plan, signer.state.collectAsStateWithLifecycle().value, signer)
                     }
                 }
             },
@@ -138,7 +131,7 @@ internal fun MachineScreens(
 /** What was read, or why not, pulled down to read again. [footer] is there in every state. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun <T> ReadScreen(
+internal fun <T> ReadScreen(
     state: ReadState<T>,
     refreshing: Boolean,
     refresh: () -> Unit,
@@ -232,30 +225,8 @@ private fun ItemCard(
     }
 }
 
-/** A plan as plain text: what was checked, then the text, a line at a time so that a long one is cheap. */
 @Composable
-internal fun PlanScreen(
-    state: ReadState<Plan>,
-    refreshing: Boolean,
-    refresh: () -> Unit,
-    answer: @Composable (Plan) -> Unit = {},
-) {
-    ReadScreen(state, refreshing, refresh) { shown ->
-        val plan = shown.read
-        item {
-            Column {
-                Text(visible(plan.title), style = MaterialTheme.typography.titleLarge)
-                Muted(visible(plan.project))
-            }
-        }
-        items(plan.checked.split('\n')) { Text(visible(it)) }
-        items(plan.text.split('\n')) { Text(visible(it)) }
-        item { answer(plan) }
-    }
-}
-
-@Composable
-private fun Muted(
+internal fun Muted(
     text: String,
     modifier: Modifier = Modifier,
 ) {
@@ -263,7 +234,7 @@ private fun Muted(
 }
 
 @Composable
-private fun Warning(text: String) {
+internal fun Warning(text: String) {
     Text(text, color = MaterialTheme.colorScheme.error)
 }
 
@@ -282,7 +253,7 @@ private fun Failure(
 
 /** Reads when the screen comes to the front, and gives what to draw: the state, and whether it is being read. */
 @Composable
-private fun <T> watch(model: ReadViewModel<T>): Pair<ReadState<T>, Boolean> {
+internal fun <T> watch(model: ReadViewModel<T>): Pair<ReadState<T>, Boolean> {
     LifecycleStartEffect(model) {
         model.refresh()
         onStopOrDispose {}

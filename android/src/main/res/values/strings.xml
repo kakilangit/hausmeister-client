@@ -53,6 +53,14 @@
     <string name="load_refused">The machine refused to answer</string>
     <string name="load_unavailable">The machine cannot answer right now</string>
 
+    <string name="plan_approved">Approved: %1$s</string>
+    <string name="plan_epic">Epic</string>
+    <string name="plan_missing">Missing: %1$s</string>
+    <string name="plan_tasks">Tasks</string>
+    <string name="plan_tasks_done">%1$d of %2$d</string>
+    <string name="plan_whole">Show the whole file</string>
+    <string name="plan_formatted">Show the formatted plan</string>
+
     <string name="sign_approve">Approve “%1$s”</string>
     <string name="sign_changes">Ask for changes to “%1$s”</string>
     <string name="sign_confirm">Approve “%1$s” as shown above?</string>

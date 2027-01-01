@@ -21,7 +21,6 @@ import io.github.kakilangit.hausmeister.core.CommandAction
 import io.github.kakilangit.hausmeister.core.InterfaceJson
 import io.github.kakilangit.hausmeister.core.ItemKind
 import io.github.kakilangit.hausmeister.core.Link
-import io.github.kakilangit.hausmeister.core.Plan
 import io.github.kakilangit.hausmeister.core.Reply
 import io.github.kakilangit.hausmeister.core.Request
 import io.github.kakilangit.hausmeister.core.Transport
@@ -68,19 +67,7 @@ private fun JsonObject.field(name: String) = getValue(name).jsonPrimitive.conten
 
 private val approval = vector("approve")
 
-internal val SHOWN_PLAN =
-    Plan(
-        1u,
-        approval.field("target"),
-        "Water the plants",
-        "garden",
-        "ready",
-        "no",
-        "",
-        approval.field("digest"),
-        "No plant is dry.",
-        "Checked: nothing found",
-    )
+internal val SHOWN_PLAN = Answerable(approval.field("target"), "Water the plants", approval.field("digest"))
 
 private class FakeSigner(
     var signed: Signed = Signed.Signature(DER),
@@ -333,10 +320,10 @@ public class SignTest {
     }
 
     @Test
-    public fun aPlanOpenedFromAnyOtherItemHasNoButtons() {
+    public fun aPlanOpenedFromAnyOtherItemHasTheSameButtons() {
         show(ItemKind.Blocked)
 
-        compose.onNodeWithText("Approve “Water<U+202E>”").assertDoesNotExist()
-        compose.onNodeWithText("Ask for changes to “Water<U+202E>”").assertDoesNotExist()
+        compose.onNodeWithText("Approve “Water<U+202E>”").assertIsEnabled()
+        compose.onNodeWithText("Ask for changes to “Water<U+202E>”").assertIsEnabled()
     }
 }
