@@ -1,5 +1,5 @@
-import io.github.kakilangit.hausmeister.android.buildlogic.AppVersion
-import io.github.kakilangit.hausmeister.android.buildlogic.appVersion
+import dev.rttf.hausmeister.android.buildlogic.AppVersion
+import dev.rttf.hausmeister.android.buildlogic.appVersion
 
 plugins {
     alias(libs.plugins.android.application)
@@ -23,7 +23,7 @@ val signingValues: List<String> =
     }
 
 android {
-    namespace = "io.github.kakilangit.hausmeister.android"
+    namespace = "dev.rttf.hausmeister.android"
     compileSdk {
         version =
             release(37) {
@@ -32,7 +32,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.kakilangit.hausmeister.android"
+        applicationId = "dev.rttf.hausmeister.android"
         minSdk = 37
         targetSdk = 37
         // AGP refuses 0, which 0.0.0 gives before the first release: the code is then left unset.
