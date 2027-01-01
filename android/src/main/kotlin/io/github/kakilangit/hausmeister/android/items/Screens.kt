@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -51,7 +52,10 @@ import io.github.kakilangit.hausmeister.android.plan.PlanViewModel
 import io.github.kakilangit.hausmeister.android.sign.SignPanel
 import io.github.kakilangit.hausmeister.android.sign.SignViewModel
 import io.github.kakilangit.hausmeister.android.sign.Signing
+import io.github.kakilangit.hausmeister.android.ui.theme.LocalPalette
 import io.github.kakilangit.hausmeister.android.ui.theme.Sizes
+import io.github.kakilangit.hausmeister.android.ui.theme.colourOf
+import io.github.kakilangit.hausmeister.android.ui.theme.toneOf
 import io.github.kakilangit.hausmeister.core.HausmeisterApi
 import io.github.kakilangit.hausmeister.core.Item
 import io.github.kakilangit.hausmeister.core.Items
@@ -201,7 +205,7 @@ internal fun ItemsScreen(
 }
 
 @Composable
-private fun ItemCard(
+internal fun ItemCard(
     item: Item,
     now: Instant,
     openPlan: (Item) -> Unit,
@@ -210,12 +214,14 @@ private fun ItemCard(
     val plan = item.plan
     val url = item.url?.takeIf { it.startsWith("https://") }
     val open: (() -> Unit)? = plan?.let { { openPlan(item) } } ?: url?.let { { openUrl(it) } }
+    val stripe = LocalPalette.current.colourOf(toneOf(item.kind))
     Card(Modifier.fillMaxWidth()) {
         Column(
             Modifier
                 .then(if (open == null) Modifier else Modifier.clickable(onClick = open))
                 .fillMaxWidth()
                 .heightIn(min = Sizes.rowHeight)
+                .drawBehind { drawRect(stripe, size = size.copy(width = Sizes.gapSmall.toPx())) }
                 .padding(Sizes.gapLarge),
             Arrangement.spacedBy(Sizes.gapSmall),
         ) {
