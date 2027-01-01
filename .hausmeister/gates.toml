@@ -21,3 +21,10 @@ command = ["make", "ci"]
 seconds = 3600
 needs = []
 parallel = true
+
+# The checks a plan states for itself, run in a clean clone of the commit. The
+# daemon refuses to build such a plan without this gate.
+[gate.criteria]
+kind = "criteria"
+needs = ["guard"]
+parallel = true
