@@ -79,5 +79,5 @@ internal class AndroidNotifier(
         }
     }
 
-    private fun builder() = Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_launcher_foreground)
+    private fun builder() = Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_notification)
 }

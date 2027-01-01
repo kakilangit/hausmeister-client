@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only alpha counts: the launcher tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.1" android:scaleY="0.1" android:translateX="2.8" android:translateY="1.8">
+        <path android:pathData="M512,232L772,382L512,532L252,382Z" android:fillColor="#FFFFFF"
+            android:strokeColor="#FFFFFF" android:strokeWidth="16" android:strokeLineJoin="round" />
+        <path android:pathData="M244,398L502,547V808L244,659Z" android:fillColor="#FFFFFF" android:fillAlpha="0.72" />
+        <path android:pathData="M780,398L522,547V808L780,659ZM590,767V619C590,574 612,536 642,519C672,502 694,518 694,563V707Z"
+            android:fillColor="#FFFFFF" android:fillAlpha="0.48" android:fillType="evenOdd" />
+    </group>
+</vector>
